@@ -1,18 +1,51 @@
 ---
-import { catalog } from "../lib/catalog.js";
+import { catalog } from "../lib/catalog.ts";
 import Shell from "../lib/Shell.astro";
-import "../design-system/tokens/base.css";
+import "../../design/foundations/base.css";
 export function getStaticPaths() {
   return catalog.map(({ path }, index) => ({
     params: { path },
     props: { index },
   }));
 }
-const { Layout, Preview, path, spec } = catalog[Astro.props.index];
+const item = catalog[Astro.props.index]!;
+const { Layout, Preview, definition, viewport, status } = item;
+// Shows the name of removed wording in place, so a planning change never breaks a drawing.
+const copy = new Proxy(definition.copy, {
+  get: (target, key) =>
+    typeof key === "symbol" || key in target
+      ? Reflect.get(target, key)
+      : `[${key}]`,
+});
 ---
 
-<Shell title={"/" + path} path={path} spec={spec}>
-  <Layout>
-    <Preview />
-  </Layout>
+<Shell title={"/" + item.path} item={item}>
+  {status === "needed" || !Layout || !Preview ? (
+    <div class="needed">
+      <strong>Design needed</strong>
+      <p>This state is defined but not drawn yet. It will show this wording.</p>
+      <ul>
+        {Object.values(definition.copy).map((text) => <li>{text}</li>)}
+      </ul>
+    </div>
+  ) : (
+    <Layout copy={copy} viewport={viewport}>
+      <Preview copy={copy} viewport={viewport} />
+    </Layout>
+  )}
 </Shell>
+<style>
+  .needed {
+    padding: 24px;
+    font: var(--viewer-font);
+    color: var(--viewer-ink);
+  }
+  p {
+    margin: 4px 0 12px;
+    color: var(--viewer-muted);
+  }
+  ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import SearchField from "./SearchField.astro";
+import type spec from "../../../../spec/place/search/spec.ts";
+import type { CopyOf } from "../../../../src/lib/types.ts";
+
+interface Props {
+  copy: CopyOf<typeof spec, "initial">;
+}
+const { copy } = Astro.props;
+---
+
+<p>{copy.introduction}</p>
+<SearchField copy={copy} />

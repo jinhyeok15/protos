@@ -1,0 +1,27 @@
+---
+import Button from "../../../components/Button.astro";
+import Input from "../../../components/Input.astro";
+import "./search-field.css";
+import type spec from "../../../../spec/place/search/spec.ts";
+import type { CopyOf } from "../../../../src/lib/types.ts";
+
+interface Props {
+  copy: CopyOf<typeof spec, "initial">;
+}
+const { copy } = Astro.props;
+---
+
+<div class="search-field">
+  <Input
+    aria-label={copy.label}
+    placeholder={copy.placeholder}
+    autocomplete="off"
+  />
+  <Button data-search disabled>{copy.search}</Button>
+  <Button data-clear variant="secondary" hidden>{copy.clear}</Button>
+</div>
+<script>
+  import { connectSearchField } from "./search-field.ts";
+  document
+    .querySelectorAll<HTMLElement>(".search-field").forEach(connectSearchField);
+</script>

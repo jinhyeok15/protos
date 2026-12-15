@@ -1,8 +1,0 @@
----
-import "./button.css";
-const { variant = "primary", ...attrs } = Astro.props;
----
-
-<button type="button" class={`button button-${variant}`} {...attrs}>
-  <slot />
-</button>

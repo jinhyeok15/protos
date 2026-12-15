@@ -12,19 +12,24 @@
     "preview": "astro preview",
     "storybook": "storybook dev -p 6006 --no-open",
     "build:storybook": "storybook build",
-    "agents:sync": "node .agents/scripts/sync.mjs",
-    "agents:check": "node .agents/scripts/sync.mjs --check",
-    "check": "pnpm agents:check && node --test tests/*.test.mjs && pnpm build && pnpm build:storybook",
-    "new-page": "node scripts/new-page.mjs"
+    "agents:sync": "node .agents/scripts/sync.ts",
+    "agents:check": "node .agents/scripts/sync.ts --check",
+    "typecheck": "astro check",
+    "check": "pnpm agents:check && pnpm typecheck && node --test tests/*.test.ts && pnpm build && pnpm build:storybook",
+    "new-page": "node scripts/new-page.ts",
+    "confirm-design": "node scripts/confirm-design.ts"
   },
   "dependencies": {
     "astro": "7.5.1",
     "yaml": "^2.8.2"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@storybook/addon-docs": "11.0.5",
     "@storybook/html-vite": "11.0.5",
+    "@types/node": "^24.19.5",
     "storybook": "11.0.5",
+    "typescript": "^6.0.3",
     "vite": "^8.0.0"
   }
 }
