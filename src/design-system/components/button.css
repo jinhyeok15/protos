@@ -1,0 +1,30 @@
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px var(--gap);
+  border-radius: 14px;
+  background: var(--brand);
+  color: white;
+  font-weight: 650;
+  text-align: center;
+  font-family: inherit;
+  font-size: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.button[hidden] {
+  display: none;
+}
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.button:hover:enabled {
+  filter: brightness(0.92);
+}
+.button-secondary {
+  background: var(--tint);
+  color: var(--brand);
+}

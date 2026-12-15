@@ -1,0 +1,18 @@
+---
+import { catalog } from "../lib/catalog.js";
+import Shell from "../lib/Shell.astro";
+import "../design-system/tokens/base.css";
+export function getStaticPaths() {
+  return catalog.map(({ path }, index) => ({
+    params: { path },
+    props: { index },
+  }));
+}
+const { Layout, Preview, path, spec } = catalog[Astro.props.index];
+---
+
+<Shell title={"/" + path} path={path} spec={spec}>
+  <Layout>
+    <Preview />
+  </Layout>
+</Shell>

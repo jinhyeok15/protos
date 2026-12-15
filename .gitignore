@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+dist/
+storybook-static/
+.env*
+.DS_Store
+*.log
+.pnpm-store/

@@ -1,0 +1,37 @@
+:root {
+  --ink: #1c1b2d; /* Color: Headings and body text. */
+  --muted: #66687e; /* Color: Supporting text. */
+  --line: #e4e4ee; /* Color: Borders and dividers. */
+  --brand: #5a42df; /* Color: Primary actions, focus and brand accents. */
+  --tint: #efedff; /* Color: Background of secondary actions. */
+  --gap: 16px; /* Spacing: Between elements in a screen. */
+  --pad: 24px; /* Spacing: Between the screen edge and its content. */
+  --curve: 18px; /* Corner: Images and large surfaces. */
+  --font: 16px/1.5 system-ui, sans-serif; /* Typography: Base text. */
+  font: var(--font);
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+svg,
+img {
+  display: block;
+  max-width: 100%;
+}

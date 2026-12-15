@@ -1,0 +1,15 @@
+---
+import Button from "../../../../../../design-system/components/Button.astro";
+
+export const spec = {
+  description:
+    'The search field contains "park". The sample catalog contains no matching places.',
+  usecase:
+    'When the user submits "park", the screen displays "No places found".',
+};
+---
+
+<p>Results for “park”</p>
+<h2>No places found</h2>
+<p>Try another name or a broader area.</p>
+<Button variant="secondary">New search</Button>

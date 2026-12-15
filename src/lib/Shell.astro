@@ -1,0 +1,156 @@
+---
+import { catalog } from "./catalog.js";
+const { title, path: current, spec } = Astro.props;
+const screens = new Map();
+for (const item of catalog) {
+  const items = screens.get(item.screen) ?? [];
+  const parent = items.findLast((x) => item.path.startsWith(x.path + "/"));
+  items.push({
+    path: item.path,
+    depth: parent ? parent.depth + 1 : 0,
+    label: parent
+      ? item.path.slice(parent.path.length + 1).replaceAll("/", " / ")
+      : "Initial screen",
+  });
+  screens.set(item.screen, items);
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="shell">
+      <nav aria-label="Cases">
+        <a class="home" href="/">protos</a>
+        {[...screens].map(([screen, items]) => (
+          <details open>
+            <summary>/{screen}</summary>
+            {items.map(({ path, depth, label }) => (
+              <a
+                href={"/" + path}
+                style={`padding-left: ${12 + depth * 14}px`}
+                aria-current={path === current ? "page" : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </details>
+        ))}
+      </nav>
+      <div class="content">
+        {current && (
+          <section class="spec" aria-label="Specification">
+            <code>/{current}</code>
+            <dl>
+              <dt>Context</dt>
+              <dd>
+                {spec?.description ?? "The initial screen before any action."}
+              </dd>
+              {spec && <dt>Use case</dt>}
+              {spec && <dd>{spec.usecase}</dd>}
+            </dl>
+          </section>
+        )}
+        <slot />
+      </div>
+    </div>
+  </body>
+</html>
+<style>
+  /* Viewer styles stay independent of the product tokens. */
+  :global(body) {
+    margin: 0;
+  }
+  .shell {
+    --viewer-font: 14px/1.5 system-ui, sans-serif;
+    --viewer-ink: #1c1b2d;
+    --viewer-muted: #66687e;
+    --viewer-line: #e4e4ee;
+    --viewer-brand: #5a42df;
+    --viewer-tint: #efedff;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  nav,
+  .spec {
+    box-sizing: border-box;
+    font: var(--viewer-font);
+    color: var(--viewer-ink);
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    padding: 20px 12px;
+    border-right: 1px solid var(--viewer-line);
+  }
+  nav a {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  nav a:focus-visible {
+    outline: 3px solid var(--viewer-brand);
+    outline-offset: -3px;
+  }
+  nav .home {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  nav a:hover {
+    background: var(--viewer-tint);
+  }
+  nav a[aria-current] {
+    background: var(--viewer-brand);
+    color: white;
+  }
+  details {
+    margin-top: 16px;
+  }
+  summary {
+    padding: 6px 4px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .spec {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--viewer-line);
+  }
+  code {
+    color: var(--viewer-muted);
+    overflow-wrap: anywhere;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 12px 0 0;
+  }
+  dt {
+    color: var(--viewer-muted);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .shell {
+      display: block;
+    }
+    nav {
+      position: static;
+      height: auto;
+      max-height: 40vh;
+      border-right: 0;
+      border-bottom: 1px solid var(--viewer-line);
+    }
+  }
+</style>

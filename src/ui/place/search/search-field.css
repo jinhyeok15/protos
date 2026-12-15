@@ -1,0 +1,4 @@
+.search-field {
+  display: grid;
+  gap: var(--gap);
+}

@@ -1,0 +1,30 @@
+{
+  "name": "protos",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build:storybook": "storybook build",
+    "agents:sync": "node .agents/scripts/sync.mjs",
+    "agents:check": "node .agents/scripts/sync.mjs --check",
+    "check": "pnpm agents:check && node --test tests/*.test.mjs && pnpm build && pnpm build:storybook",
+    "new-page": "node scripts/new-page.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.1",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/html-vite": "11.0.5",
+    "storybook": "11.0.5",
+    "vite": "^8.0.0"
+  }
+}
