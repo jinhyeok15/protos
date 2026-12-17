@@ -1,6 +1,7 @@
 // Creates the definition of a screen. The viewer shows it as "Design needed".
 // Usage: pnpm new-page library/search [code]
 import fs from "node:fs";
+import { platforms } from "../src/design/foundations/viewports.ts";
 import { isPath } from "../src/lib/routes.ts";
 import { nextScreen, screenCodes } from "./codes.ts";
 const screen = process.argv[2];
@@ -19,6 +20,7 @@ fs.writeFileSync(
 export default {
   code: "${code}",
   name: "${name}",
+  platforms: ${JSON.stringify(Object.keys(platforms)).replaceAll(",", ", ")},
   breadcrumb: ["Home", "${name}"],
   copy: { title: "${name}" },
   cases: {

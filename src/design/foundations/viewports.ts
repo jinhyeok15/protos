@@ -1,5 +1,13 @@
 import type { Viewport } from "../../lib/types.ts";
 
+// The platforms a product runs on, with the names shown to people. Register a new
+// one here together with a device below. A screen gets it once its spec lists it.
+export const platforms = {
+  pc: "PC",
+  ios: "iOS",
+  android: "Android",
+};
+
 // A screen overrides single values in its own _viewports.ts.
 export default {
   minWidth: 320,

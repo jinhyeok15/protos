@@ -15,7 +15,7 @@ Read this table from left to right for an export and from right to left for an i
 | `_spec.ts` `code` | Page code |
 | `_spec.ts` `name` and the case `name` | Page name, as `Place search: When nothing matches` |
 | `_spec.ts` `breadcrumb` | Page path, joined with ` > ` |
-| `platforms` of the case, or the platform drawn | Users, as `PC`, `iOS` or `Android` |
+| `platforms` of the case, or the platform drawn | Users, by the name in `viewports.ts`, such as `iOS` |
 | The case `description` | The first lines of the Description panel, without a number |
 | `annotations[].no` | The number in the panel and on the red badge |
 | `annotations[].title` | The line that starts with ■ |

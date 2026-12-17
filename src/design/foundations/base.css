@@ -5,10 +5,8 @@
 @source "..";
 @source "../../pages";
 
-/* The viewer names the chosen platform on the area that holds the drawing. */
-@custom-variant pc (&:where([data-platform="pc"] *));
-@custom-variant ios (&:where([data-platform="ios"] *));
-@custom-variant android (&:where([data-platform="android"] *));
+/* Adds a variant for each platform registered in viewports.ts. */
+@plugin "./tailwind.ts";
 
 /* Lets visitors operate an element, and everything inside it, in a drawing. */
 @utility interactive {

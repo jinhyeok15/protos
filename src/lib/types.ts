@@ -1,7 +1,9 @@
+import type { platforms } from "../design/foundations/viewports.ts";
+
 export type Copy = Record<string, string>;
 
-// The environments a product runs in. Drawings branch on them with ios:, android: and pc:.
-export type Platform = "pc" | "ios" | "android";
+// Registered in viewports.ts. Drawings branch on them with variants such as ios:.
+export type Platform = keyof typeof platforms;
 // Width classes. base.css sets where each one starts, and drawings use @medium: and @expanded:.
 export type Size = "compact" | "medium" | "expanded";
 export type Path = `/${string}`;
@@ -38,6 +40,8 @@ export interface Spec extends Conditions {
   /** A unique screen code, such as PLC-001. Never changes. */
   code: string;
   name: string;
+  /** Every platform that has this screen. */
+  platforms: Platform[];
   /** Where the screen sits in the menu, ending with the screen itself. */
   breadcrumb: string[];
   /** Wording shared by every case. */

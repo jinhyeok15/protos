@@ -1,10 +1,5 @@
-import type { Device, Platform, Size, Viewport } from "./types.ts";
+import type { Device, Size, Viewport } from "./types.ts";
 
-export const platformNames: Record<Platform, string> = {
-  pc: "PC",
-  ios: "iOS",
-  android: "Android",
-};
 export const sizeNames: Size[] = ["compact", "medium", "expanded"];
 
 /** Reads where each width class starts from the registered breakpoints. */

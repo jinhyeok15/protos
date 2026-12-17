@@ -12,7 +12,8 @@ Change only the area that the request belongs to. Ask the planner when a drawing
 - Name a screen by what it is, such as "Place search", and a case by its situation, such as "When nothing matches".
 - Use the screen code the planner gives. Otherwise `pnpm new-page` continues the pattern of the same area, such as PLC-003 after PLC-002, or starts one from three letters. Tell the planner the code and never change it, because design files find their sheets by it.
 - Write notes about behavior and conditions, not appearance. Never renumber them.
-- Set `platforms` and `sizes` only where they make a difference.
+- List every platform that has the screen in `platforms` of its `_spec.ts`. In a case or a note, set `platforms` and `sizes` only where they make a difference.
+- Register a new platform and at least one device for it in `src/design/foundations/viewports.ts`. Ask which existing screens it needs, because they do not get it by themselves.
 
 ## Drawing
 

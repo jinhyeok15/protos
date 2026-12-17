@@ -1,11 +1,11 @@
 ---
 import "../design/foundations/base.css";
+import { platforms as names } from "../design/foundations/viewports.ts";
 import { catalog, sizes } from "./catalog.ts";
 import {
   describeViewport,
   deviceDetail,
   deviceLabel,
-  platformNames,
 } from "./viewport.ts";
 
 interface Props {
@@ -18,9 +18,10 @@ const current = page?.base;
 const { title = page && `${page.spec.name}: ${page.definition.name}` } =
   Astro.props;
 const { annotations = [] } = page?.definition ?? {};
-const { platforms, sizes: classes } = page?.definition ?? {};
-const available = [platforms?.map((x) => platformNames[x]), classes]
-  .map((names) => names?.join(", "))
+const { platforms = [], sizes: classes } = page?.definition ?? {};
+const everywhere = platforms.length === Object.keys(names).length;
+const available = [!everywhere && platforms.map((x) => names[x]), classes]
+  .map((list) => list && list.join(", "))
   .filter(Boolean)
   .join(" · ");
 const limited = page && !page.fitWindow;

@@ -73,7 +73,10 @@ export function routes({
     );
     const names = Object.keys(devices);
     if (!names.length) throw Error("No device can show " + place);
-    const all = names.length === Object.keys(viewport.devices).length;
+    // A window can have any size, so it needs devices of every size to remain.
+    const classes = (x: Viewport["devices"]) =>
+      new Set(Object.values(x).map(({ width }) => sizeOf(width, sizes))).size;
+    const all = classes(devices) === classes(viewport.devices);
     const { defaultDevice } = viewport;
     const opens = defaultDevice !== null && defaultDevice in devices;
     return { all, devices, defaultDevice: opens ? defaultDevice : null };

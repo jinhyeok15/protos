@@ -3,6 +3,7 @@ import type { Spec } from "../../../lib/types.ts";
 export default {
   code: "PLC-002",
   name: "Place detail",
+  platforms: ["pc", "ios", "android"],
   breadcrumb: ["Home", "Place search", "Place detail"],
   copy: {
     back: "Back",

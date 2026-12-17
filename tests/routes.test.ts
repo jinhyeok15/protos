@@ -4,12 +4,19 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
 import release from "../feature.ts";
-import defaults from "../src/design/foundations/viewports.ts";
+import registered, { platforms } from "../src/design/foundations/viewports.ts";
 import { copyOf } from "../src/lib/copy.ts";
 import { ratio } from "../src/lib/ratio.ts";
 import { isPath, routes } from "../src/lib/routes.ts";
 import type { Sources } from "../src/lib/routes.ts";
-import type { Annotation, Case, Flow, Spec } from "../src/lib/types.ts";
+import type {
+  Annotation,
+  Case,
+  Flow,
+  Platform,
+  Spec,
+  Viewport,
+} from "../src/lib/types.ts";
 import { readSizes, sizeOf } from "../src/lib/viewport.ts";
 
 // Drawings and design values. The viewer's own pages follow other rules.
@@ -18,6 +25,25 @@ const drawn = (extensions: string) =>
     ...fs.globSync(`src/design/**/*.{${extensions},}`),
     ...fs.globSync(`src/pages/*/**/*.{${extensions},}`),
   ].filter((file) => extensions.split(",").some((x) => file.endsWith("." + x)));
+// Fixtures of their own, so that a product can register other platforms and devices.
+const on = (...names: string[]) => names as Platform[];
+const device = (platform: string, width: number) => ({
+  name: platform,
+  platform: platform as Platform,
+  width,
+  height: 800,
+});
+const defaults: Viewport = {
+  minWidth: 320,
+  maxWidth: null,
+  devices: {
+    iphone: device("ios", 390),
+    ipad: device("ios", 820),
+    android: device("android", 360),
+    pc: device("pc", 1440),
+  },
+  defaultDevice: null,
+};
 const root = "/src/pages/shop/";
 const open: Case = {
   name: "Details",
@@ -27,6 +53,7 @@ const open: Case = {
 const spec = {
   code: "SHP-001",
   name: "Shop",
+  platforms: on("pc", "ios", "android"),
   breadcrumb: ["Home", "Shop"],
   copy: { title: "Shop" },
   cases: { initial: { name: "Initial", description: "A fixture" }, open },
@@ -117,7 +144,7 @@ test("notes need a unique number and lead to screens that exist", () => {
 });
 test("platforms and sizes limit the devices independently", () => {
   assert.deepEqual(devices(base), [everyDevice, null, true]);
-  assert.deepEqual(devices(withSpec({ platforms: ["ios"] })), [
+  assert.deepEqual(devices(withSpec({ platforms: on("ios") })), [
     ["iphone", "ipad"],
     "iphone",
     false,
@@ -127,16 +154,29 @@ test("platforms and sizes limit the devices independently", () => {
     "iphone",
     false,
   ]);
-  const both = withCase({ platforms: ["ios"], sizes: ["medium"] });
+  const both = withCase({ platforms: on("ios"), sizes: ["medium"] });
   assert.deepEqual(devices(both), [["ipad"], "ipad", false]);
   assert.deepEqual(devices(both, "shop"), [everyDevice, null, true]);
   assert.throws(
-    () => routes(withCase({ platforms: ["pc"], sizes: ["compact"] })),
+    () => routes(withCase({ platforms: on("pc"), sizes: ["compact"] })),
     /No device/,
   );
 });
+test("a new platform reaches only the screens that list it", () => {
+  const devices = { ...defaults.devices, terminal: device("tui", 672) };
+  const added = { ...base, defaults: { ...defaults, devices } };
+  assert.deepEqual(routes(added), routes(base));
+  const { specs } = withSpec({ platforms: on("tui") });
+  const listed = { ...added, specs };
+  assert.deepEqual(Object.keys(at(listed, "shop").viewport.devices), ["terminal"]);
+});
+test("every registered platform has a device", () => {
+  const used = Object.values(registered.devices).map((x) => x.platform);
+  for (const name of Object.keys(platforms))
+    assert.ok(used.some((x) => x === name), `Add a device for ${name} to viewports.ts`);
+});
 test("a note for one platform needs a device to be chosen", () => {
-  const ios = withCase({ annotations: [{ ...note, platforms: ["ios"] }] });
+  const ios = withCase({ annotations: [{ ...note, platforms: on("ios") }] });
   assert.deepEqual(devices(ios), [everyDevice, "iphone", false]);
   assert.deepEqual(devices(ios, "shop/open/1")[0], ["iphone", "ipad"]);
   const wide = withCase({ annotations: [{ ...note, sizes: ["expanded"] }] });
@@ -150,7 +190,7 @@ test("the designer picks the device a screen opens with", () => {
   const chosen = { ...base, viewports: viewports("ipad") };
   assert.deepEqual(devices(chosen), [everyDevice, "ipad", true]);
   assert.equal(at(chosen, "shop").viewport.maxWidth, 470);
-  const pc = { ...withSpec({ platforms: ["pc"] }), viewports: viewports("ipad") };
+  const pc = { ...withSpec({ platforms: on("pc") }), viewports: viewports("ipad") };
   assert.deepEqual(devices(pc), [["pc"], "pc", false]);
   assert.throws(
     () => routes({ ...base, viewports: viewports("watch") }),
@@ -200,7 +240,8 @@ test("designs respond to their container instead of the browser window", () => {
       file + " should use @container and cqi or cqb units",
     );
 });
-const baseCss = fs.readFileSync("src/design/foundations/base.css", "utf8");
+const baseUrl = new URL("../src/design/foundations/base.css", import.meta.url);
+const baseCss = fs.readFileSync(baseUrl, "utf8");
 const tokens = baseCss.match(/^\s*--.*$/gm)!;
 test("every design token states its group and purpose", () => {
   // Names such as --text-title--line-height belong to the token before them.
@@ -242,6 +283,10 @@ test("drawings use only registered Tailwind classes", async () => {
     loadStylesheet: async (id) => {
       const path = fileURLToPath(import.meta.resolve(id));
       return { path, base: "", content: fs.readFileSync(path, "utf8") };
+    },
+    loadModule: async (id) => {
+      const path = fileURLToPath(new URL(id, baseUrl));
+      return { path, base: "", module: (await import(path)).default };
     },
   });
   let css = build([]);
