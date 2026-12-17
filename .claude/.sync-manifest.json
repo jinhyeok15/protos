@@ -1,6 +1,6 @@
 {
   "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
-  ".claude/agents/author.md": "dedb306335dbc7933d17ea3b0aa878dd6c698ac3be9bf0a0f610df1d1d3c8cbe",
-  ".claude/agents/planner.md": "d65fd94b11067a67c3e2996e24d339fb96c834ca3da62e49d691e083dd309b10",
-  ".claude/agents/reviewer.md": "ff79639e78526794c5eeaa96a2d5b08a4ff5d8eac0f0f7da483cd4bfc7d16c4b"
+  ".claude/agents/author.md": "4ef630d2cd4436b2e22aa557141630661d43dc4bae6cd4dbce823f4da68829c9",
+  ".claude/agents/planner.md": "c85aad6eed83232a69e64da0cdf25f09f2d5cb0683d35c77e86cf453c0a2be86",
+  ".claude/agents/reviewer.md": "4b3d3f6f7a7f89cc8ab5ab5533bda2eb783ae82101278c104f7b7681d4215a92"
 }

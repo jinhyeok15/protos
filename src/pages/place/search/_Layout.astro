@@ -1,0 +1,21 @@
+---
+import Shell from "../../../lib/Shell.astro";
+import spec from "./_spec.ts";
+import viewport from "./_viewports.ts";
+
+const { copy } = spec;
+---
+
+<Shell>
+  <div class="relative min-h-full">
+    <main
+      class="m-auto grid gap-gap px-pad py-8"
+      style={{ maxWidth: viewport.maxWidth + "px" }}
+    >
+      <p class="text-logo text-brand">↗ &nbsp; {copy.brand}</p>
+      <h1 class="text-title">{copy.title}</h1>
+      <slot />
+    </main>
+    <slot name="dialog" />
+  </div>
+</Shell>

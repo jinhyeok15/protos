@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { chipVariants } from "./chip.ts";
+
+type Props = Omit<HTMLAttributes<"button">, "class"> & { selected?: boolean };
+const { selected = false, ...attrs } = Astro.props;
+---
+
+<button
+  type="button"
+  class={chipVariants({ selected })}
+  aria-pressed={selected}
+  {...attrs}
+>
+  <slot />
+</button>

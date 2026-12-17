@@ -1,30 +1,104 @@
-import type { AstroComponentFactory } from "astro/runtime/server/index.js";
-
 export type Copy = Record<string, string>;
 
-// What the planner defines for one screen.
-export interface Spec {
-  /** Limits the screen to these devices. Leave out to allow every device. */
-  devices?: string[];
+// The environments a product runs in. Drawings branch on them with ios:, android: and pc:.
+export type Platform = "pc" | "ios" | "android";
+// Width classes. base.css sets where each one starts, and drawings use @medium: and @expanded:.
+export type Size = "compact" | "medium" | "expanded";
+export type Path = `/${string}`;
+
+// Leave a condition out when it makes no difference. Both must hold when both are given.
+export interface Conditions {
+  platforms?: Platform[];
+  sizes?: Size[];
+}
+
+/** A numbered note on one part of a screen. */
+export interface Annotation extends Conditions {
+  /** Keeps its meaning once given, such as "2" or "2-1". Never renumber. */
+  no: string;
+  /** The data-target of the part it describes. */
+  target: string;
+  title: string;
+  description: string[];
+  /** The screens this part leads to. */
+  to?: Path[];
+}
+
+/** One state of a screen. */
+export interface Case extends Conditions {
+  name: string;
+  /** When the visitor sees this state. */
+  description: string;
   copy?: Copy;
-  initial?: { copy?: Copy };
-  cases?: Record<string, { description: string; usecase: string; copy?: Copy }>;
+  annotations?: Annotation[];
+}
+
+// What the planner defines for one screen.
+export interface Spec extends Conditions {
+  /** A unique screen code, such as PLC-001. */
+  code: string;
+  name: string;
+  /** Where the screen sits in the menu, ending with the screen itself. */
+  breadcrumb: string[];
+  /** Wording shared by every case. */
+  copy?: Copy;
+  cases: { initial: Case } & Record<string, Case>;
 }
 
 type CopyIn<T> = T extends { copy: infer C } ? C : unknown;
 
-// The wording available to the drawing of one case, or of the initial screen.
+// The wording available to the drawing of one case.
 // Example: CopyOf<typeof spec, "submit/match">
-export type CopyOf<
-  S extends Spec,
-  Name extends "initial" | keyof S["cases"],
-> = CopyIn<S> &
-  (Name extends keyof S["cases"]
-    ? CopyIn<S["cases"][Name]>
-    : CopyIn<S["initial"]>);
+export type CopyOf<S extends Spec, Name extends keyof S["cases"]> = CopyIn<S> &
+  CopyIn<S["cases"][Name]>;
+
+/** One step of a workflow, drawn with the flowchart symbol of its type. */
+export interface Step {
+  no: string;
+  type:
+    | "terminal"
+    | "process"
+    | "action"
+    | "input"
+    | "page"
+    | "pages"
+    | "data"
+    | "decision";
+  title: string;
+  description?: string[];
+  /** The screen shown at this step. */
+  page?: Path;
+  /** The next steps. Label each branch of a decision. */
+  to?: { no: string; label?: string }[];
+}
+
+// A process that spans screens.
+export interface Flow {
+  code: string;
+  name: string;
+  platforms?: Platform[];
+  /** Where in the product the process takes place. */
+  location: string;
+  steps: Step[];
+}
+
+// What the current branch plans. Several features make up one released version.
+export interface Release {
+  version: `${number}.${number}.${number}`;
+  feature: {
+    /** The branch is feature/<name>. */
+    name: string;
+    title: string;
+    /** What changes and why. */
+    description: string;
+    /** What is still undecided. Implementers must not guess these. */
+    questions?: string[];
+  };
+}
 
 export interface Device {
   name: string;
+  platform: Platform;
   width: number;
   height: number;
   safeArea?: Partial<Record<"top" | "right" | "bottom" | "left", number>>;
@@ -32,10 +106,6 @@ export interface Device {
 
 // Screen sizes set by the designer, in CSS pixels.
 export interface Viewport {
-  /** "responsive" adjusts one drawing. "adaptive" uses one drawing per device. */
-  layout: "responsive" | "adaptive";
-  /** Widths at which the arrangement changes. */
-  breakpoints: number[];
   minWidth: number;
   /** Widest the content grows. null fills the screen. */
   maxWidth: number | null;
@@ -44,21 +114,19 @@ export interface Viewport {
   defaultDevice: string | null;
 }
 
-export interface Definition {
-  devices?: string[];
-  description?: string;
-  usecase?: string;
-  copy: Copy;
-}
-
-export type Status = "needed" | "review" | "ready";
-
 export interface Page {
+  /** The address without its leading slash. */
   path: string;
+  /** The address of the case this page shows. Differs from path when numbered. */
+  base: string;
   screen: string;
-  definition: Definition;
+  spec: Spec;
+  definition: Case & { copy: Copy };
+  /** The highlighted note of a numbered page. */
+  annotation?: Annotation;
   viewport: Viewport;
-  status: Status;
-  Layout?: AstroComponentFactory;
-  Preview?: AstroComponentFactory;
+  /** Offers the window itself as a size. False when the content depends on the device. */
+  fitWindow: boolean;
+  /** Whether a drawing exists for the case. */
+  drawn: boolean;
 }

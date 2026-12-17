@@ -1,0 +1,23 @@
+---
+import Icon from "../../../design/components/Icon.astro";
+
+interface Props {
+  name: string;
+  detail: string;
+  rating: string;
+}
+const { name, detail, rating } = Astro.props;
+---
+
+<li class="flex items-center gap-3 rounded-curve border-2 border-solid border-line p-3">
+  <span class="grid size-12 flex-none place-items-center rounded-input bg-tint text-brand">
+    <Icon name="pin" />
+  </span>
+  <span class="grid min-w-0 grow">
+    <strong class="font-semibold">{name}</strong>
+    <span class="text-supporting text-muted">{detail}</span>
+  </span>
+  <span class="flex items-center gap-1 text-supporting text-muted">
+    <Icon name="star" />{rating}
+  </span>
+</li>

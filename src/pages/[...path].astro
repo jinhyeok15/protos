@@ -1,39 +1,36 @@
 ---
+// Serves the numbered views of a drawn case, and cases that are not drawn yet.
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { catalog } from "../lib/catalog.ts";
+import { drawingsOf } from "../lib/routes.ts";
 import Shell from "../lib/Shell.astro";
-import "../../design/foundations/base.css";
+
 export function getStaticPaths() {
-  return catalog.map(({ path }, index) => ({
-    params: { path },
-    props: { index },
-  }));
+  return catalog
+    .filter(({ path, base, drawn }) => path !== base || !drawn)
+    .map(({ path, base }) => ({ params: { path }, props: { base } }));
 }
-const item = catalog[Astro.props.index]!;
-const { Layout, Preview, definition, viewport, status } = item;
-// Shows the name of removed wording in place, so a planning change never breaks a drawing.
-const copy = new Proxy(definition.copy, {
-  get: (target, key) =>
-    typeof key === "symbol" || key in target
-      ? Reflect.get(target, key)
-      : `[${key}]`,
-});
+const drawings = import.meta.glob<AstroComponentFactory>(
+  ["/src/pages/**/*.astro", "!/src/pages/**/_*", "!/src/pages/\\[...path\\].astro"],
+  { import: "default" },
+);
+const { base } = Astro.props;
+const file = drawingsOf(base).find((name) => name in drawings);
+const Drawing = file && (await drawings[file]!());
+const { definition } = catalog.find((page) => page.path === base)!;
 ---
 
-<Shell title={"/" + item.path} item={item}>
-  {status === "needed" || !Layout || !Preview ? (
+{Drawing ? <Drawing /> : (
+  <Shell>
     <div class="needed">
       <strong>Design needed</strong>
-      <p>This state is defined but not drawn yet. It will show this wording.</p>
+      <p>This case is defined but not drawn yet. It will show this wording.</p>
       <ul>
         {Object.values(definition.copy).map((text) => <li>{text}</li>)}
       </ul>
     </div>
-  ) : (
-    <Layout copy={copy} viewport={viewport}>
-      <Preview copy={copy} viewport={viewport} />
-    </Layout>
-  )}
-</Shell>
+  </Shell>
+)}
 <style>
   .needed {
     padding: 24px;

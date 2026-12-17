@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { VariantProps } from "tailwind-variants/lite";
+import { alertVariants } from "./alert.ts";
+import Icon from "./Icon.astro";
+
+type Props = Omit<HTMLAttributes<"div">, "class"> &
+  VariantProps<typeof alertVariants>;
+const { severity, ...attrs } = Astro.props;
+---
+
+<div
+  role={severity === "error" ? "alert" : "status"}
+  class={alertVariants({ severity })}
+  {...attrs}
+>
+  <Icon name="info" />
+  <p><slot /></p>
+</div>

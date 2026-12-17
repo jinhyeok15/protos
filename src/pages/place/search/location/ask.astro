@@ -1,0 +1,27 @@
+---
+import Button from "../../../../design/components/Button.astro";
+import Dialog from "../../../../design/components/Dialog.astro";
+import SearchField from "../_SearchField.astro";
+import Types from "../_Types.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "location/ask");
+---
+
+<Layout>
+  <SearchField />
+  <Types target="types" />
+  <Dialog
+    slot="dialog"
+    title={copy.heading}
+    description={copy.reason}
+  >
+    <Button class="hidden ios:flex" data-target="allow-ios">{copy.allowIos}</Button>
+    <Button class="hidden android:flex" data-target="allow-android">
+      {copy.allowAndroid}
+    </Button>
+    <Button variant="secondary" data-target="later">{copy.later}</Button>
+  </Dialog>
+</Layout>

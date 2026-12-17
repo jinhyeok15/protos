@@ -1,6 +1,6 @@
 import type { Preview } from "@storybook/html-vite";
-import "../design/foundations/base.css";
-import viewports from "../design/foundations/viewports.ts";
+import "../src/design/foundations/base.css";
+import viewports from "../src/design/foundations/viewports.ts";
 
 const options = Object.fromEntries(
   Object.entries(viewports.devices).map(([key, { name, width, height }]) => [

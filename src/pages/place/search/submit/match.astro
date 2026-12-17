@@ -1,0 +1,37 @@
+---
+import SearchField from "../_SearchField.astro";
+import Types from "../_Types.astro";
+import Result from "../_Result.astro";
+import Map from "../../../../design/replacements/Map.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "submit/match");
+---
+
+<Layout>
+  <SearchField value={copy.term} />
+  <Types target="filters" filter />
+  <p class="text-supporting text-muted">{copy.summary}</p>
+  <div class="grid gap-gap @medium:grid-cols-2">
+    <ul class="m-0 grid list-none content-start gap-3 p-0" data-target="results">
+      <Result
+        name={copy.firstName}
+        detail={copy.firstDetail}
+        rating={copy.firstRating}
+      />
+      <Result
+        name={copy.secondName}
+        detail={copy.secondDetail}
+        rating={copy.secondRating}
+      />
+      <Result
+        name={copy.thirdName}
+        detail={copy.thirdDetail}
+        rating={copy.thirdRating}
+      />
+    </ul>
+    <Map class="hidden h-80 @medium:block" label={copy.map} data-target="map" />
+  </div>
+</Layout>

@@ -1,37 +1,41 @@
 ---
-import { catalog } from "./catalog.ts";
-import { describeViewport, deviceDetail, deviceLabel } from "./viewport.ts";
-import type { Page } from "./types.ts";
+import "../design/foundations/base.css";
+import { catalog, sizes } from "./catalog.ts";
+import {
+  describeViewport,
+  deviceDetail,
+  deviceLabel,
+  platformNames,
+} from "./viewport.ts";
 
 interface Props {
-  title: string;
-  item?: Page;
+  title?: string;
 }
-interface Entry {
-  path: string;
-  label: string;
-  depth: number;
-  status?: string;
-}
-const { title, item: page } = Astro.props;
-const current = page?.path;
-const limited = page?.definition.devices;
+// The address decides the page, so a drawing needs no details about itself.
+const path = Astro.url.pathname.replace(/^\/|\/$/g, "");
+const page = catalog.find((item) => item.path === path);
+const current = page?.base;
+const { title = page && `${page.spec.name}: ${page.definition.name}` } =
+  Astro.props;
+const { annotations = [] } = page?.definition ?? {};
+const { platforms, sizes: classes } = page?.definition ?? {};
+const available = [platforms?.map((x) => platformNames[x]), classes]
+  .map((names) => names?.join(", "))
+  .filter(Boolean)
+  .join(" · ");
+const limited = page && !page.fitWindow;
 const initial = page?.viewport.devices[page.viewport.defaultDevice ?? ""];
-const statuses: Partial<Record<Page["status"], string>> = { needed: "Design needed", review: "Design review needed" };
-const screens = new Map<string, Entry[]>();
-for (const item of catalog) {
-  const items = screens.get(item.screen) ?? [];
-  const parent = items.findLast((x) => item.path.startsWith(x.path + "/"));
-  items.push({
-    path: item.path,
-    status: statuses[item.status],
-    depth: parent ? parent.depth + 1 : 0,
-    label: parent
-      ? item.path.slice(parent.path.length + 1).replaceAll("/", " / ")
-      : "Initial screen",
-  });
-  screens.set(item.screen, items);
-}
+const screens = Map.groupBy(
+  catalog.filter((item) => !item.annotation),
+  (item) => item.spec,
+);
+// Names a screen by its planning terms. Addresses never appear as text.
+const nameOf = (target: string) => {
+  const { spec, definition } = catalog.find(
+    (item) => "/" + item.path === target,
+  )!;
+  return `${spec.name}: ${definition.name}`;
+};
 ---
 
 <!doctype html>
@@ -44,7 +48,10 @@ for (const item of catalog) {
       for (const name of ["menu", "spec"])
         if (sessionStorage.getItem(name) === "closed")
           document.documentElement.classList.add(name + "-closed");
-      if (sessionStorage.getItem("screen-only"))
+      if (
+        sessionStorage.getItem("screen-only") ||
+        new URLSearchParams(location.search).has("full-screen")
+      )
         document.documentElement.classList.add("screen-only");
     </script>
   </head>
@@ -54,17 +61,16 @@ for (const item of catalog) {
         <div class="clip" id="menu">
           <nav aria-label="Cases">
             <a class="home" href="/">protos</a>
-            {[...screens].map(([screen, items]) => (
+            {[...screens].map(([spec, items]) => (
               <details open>
-                <summary>/{screen}</summary>
-                {items.map(({ path, depth, label, status }) => (
+                <summary>{spec.name}</summary>
+                {items.map(({ path, definition, drawn }) => (
                   <a
                     href={"/" + path}
-                    style={`padding-left: ${12 + depth * 14}px`}
                     aria-current={path === current ? "page" : undefined}
                   >
-                    {label}
-                    {status && <small>{status}</small>}
+                    {definition.name}
+                    {!drawn && <small>Design needed</small>}
                   </a>
                 ))}
               </details>
@@ -87,12 +93,19 @@ for (const item of catalog) {
             <div class:list={["canvas", { device: initial, limited }]}>
               <div
                 class="stage"
+                data-platform={initial?.platform}
+                data-sizes={JSON.stringify(sizes)}
                 style={initial && {
                   width: initial.width + "px",
                   height: initial.height + "px",
                 }}
               >
                 <slot />
+                {page.annotation && (
+                  <div class="marker" data-for={page.annotation.target} hidden>
+                    <b>{page.annotation.no}</b>
+                  </div>
+                )}
               </div>
             </div>
             <div class="spec">
@@ -108,6 +121,7 @@ for (const item of catalog) {
                       <option
                         value={key}
                         selected={key === page.viewport.defaultDevice}
+                        data-platform={device.platform}
                         data-width={device.width}
                         data-height={device.height}
                         data-detail={deviceDetail(device)}
@@ -121,7 +135,7 @@ for (const item of catalog) {
                   <button type="button" aria-describedby="sizes"></button>
                   <div class="tooltip" id="sizes" role="tooltip">
                     <dl>
-                      {describeViewport(page.viewport).map(([term, value]) => (
+                      {describeViewport(page.viewport, sizes).map(([term, value]) => (
                         <>
                           <dt>{term}</dt>
                           <dd>{value}</dd>
@@ -129,36 +143,64 @@ for (const item of catalog) {
                       ))}
                       <dt>Device</dt>
                       <dd class="current-device">{deviceDetail(initial)}</dd>
+                      <dt>Size</dt>
+                      <dd class="current-size"></dd>
                     </dl>
                   </div>
                 </div>
               </div>
               <div class="clip" id="spec">
                 <section aria-label="Specification">
-                  <code>/{current}</code>
-                  {statuses[page.status] && (
-                    <small>{statuses[page.status]}</small>
-                  )}
-                  <dl aria-label="Functional specification">
-                    <dt>Context</dt>
+                  <h2>
+                    {page.definition.name}
+                    {!page.drawn && <small>Design needed</small>}
+                  </h2>
+                  <dl aria-label="Screen description">
+                    <dt>Screen</dt>
                     <dd>
-                      {page.definition.description ??
-                        "The initial screen before any action."}
+                      {page.spec.code} · {page.spec.breadcrumb.join(" > ")}
                     </dd>
-                    {page.definition.usecase && <dt>Use case</dt>}
-                    {page.definition.usecase && (
-                      <dd>{page.definition.usecase}</dd>
-                    )}
-                    {limited && <dt>Available on</dt>}
-                    {limited && (
-                      <dd>
-                        {Object.values(page.viewport.devices)
-                          .map((device) => device.name)
-                          .join(", ")}{" "}
-                        only
-                      </dd>
-                    )}
+                    <dt>Shown when</dt>
+                    <dd>{page.definition.description}</dd>
+                    {available && <dt>Available on</dt>}
+                    {available && <dd>{available} only</dd>}
                   </dl>
+                  {annotations.length > 0 && (
+                    <ol aria-label="Numbered notes">
+                      {annotations.map(
+                        ({ no, title, description, to, platforms, sizes }) => (
+                          <li
+                            data-platforms={platforms?.join(" ")}
+                            data-sizes={sizes?.join(" ")}
+                          >
+                            <a
+                              href={`/${current}/${no}`}
+                              aria-current={
+                                no === page.annotation?.no ? "page" : undefined
+                              }
+                            >
+                              <b>{no}</b>
+                              {title}
+                            </a>
+                            <ul>
+                              {description.map((text) => <li>{text}</li>)}
+                              {to && (
+                                <li>
+                                  Leads to{" "}
+                                  {to.map((target, index) => (
+                                    <>
+                                      {index > 0 && ", "}
+                                      <a href={target}>{nameOf(target)}</a>
+                                    </>
+                                  ))}
+                                </li>
+                              )}
+                            </ul>
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                  )}
                 </section>
               </div>
               <button
@@ -184,6 +226,7 @@ for (const item of catalog) {
 </html>
 <script>
   import { ratio } from "./ratio.ts";
+  import { sizeOf } from "./viewport.ts";
   const root = document.documentElement;
   for (const handle of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
     const name = handle.dataset.drawer!;
@@ -205,7 +248,8 @@ for (const item of catalog) {
   if (stage && size && devices) {
     const resize = () => {
       const option = devices.selectedOptions[0]!;
-      const { width, height, detail } = option.dataset;
+      const { width, height, detail, platform = "" } = option.dataset;
+      stage.dataset.platform = platform;
       document.querySelector(".current-device")!.textContent =
         detail ?? option.text;
       stage.style.width = width ? width + "px" : "";
@@ -214,18 +258,59 @@ for (const item of catalog) {
     };
     // Each screen keeps its own choice, so one screen never changes another's default.
     const key = "device:" + devices.dataset.screen;
-    const chosen = sessionStorage.getItem(key);
+    // A link such as ?device=iphone opens that device.
+    const url = new URL(location.href);
+    const chosen =
+      url.searchParams.get("device") ?? sessionStorage.getItem(key);
     if ([...devices.options].some((option) => option.value === chosen))
       devices.value = chosen!;
     devices.addEventListener("change", () => {
       sessionStorage.setItem(key, devices.value);
+      if (devices.value) url.searchParams.set("device", devices.value);
+      else url.searchParams.delete("device");
+      history.replaceState(null, "", url);
       resize();
     });
     resize();
+    const widths = JSON.parse(stage.dataset.sizes!);
+    const named = document.querySelector(".current-size")!;
+    const notes = document.querySelectorAll<HTMLElement>("ol > li");
+    const marker = document.querySelector<HTMLElement>(".marker");
+    const target = stage.querySelector(
+      `[data-target="${marker?.dataset.for}"]`,
+    );
+    const mark = () => {
+      if (!marker || !target) return;
+      const box = target.getBoundingClientRect();
+      const area = stage.getBoundingClientRect();
+      marker.hidden = !box.width;
+      marker.style.left = box.left - area.left + stage.scrollLeft + "px";
+      marker.style.top = box.top - area.top + stage.scrollTop + "px";
+      marker.style.width = box.width + "px";
+      marker.style.height = box.height + "px";
+    };
     new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = stage;
+      const name = sizeOf(width, widths);
+      named.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+      // Only the notes for the current platform and size apply.
+      const applies = (only: string | undefined, now: string) =>
+        !only || only.split(" ").includes(now);
+      for (const note of notes)
+        note.hidden = !(
+          applies(note.dataset.platforms, stage.dataset.platform!) &&
+          applies(note.dataset.sizes, name)
+        );
+      mark();
       size.textContent = `${width} × ${height} · ${ratio(width, height)}`;
     }).observe(stage);
+    if (target) {
+      // Images and typing move the marked part without resizing the stage.
+      const moved = new ResizeObserver(mark);
+      for (const element of [target, ...stage.children])
+        if (element !== marker) moved.observe(element);
+      target.scrollIntoView({ block: "center" });
+    }
   }
 
   const menu = document.querySelector<HTMLElement>(".context");
@@ -304,9 +389,8 @@ for (const item of catalog) {
     transition: width var(--viewer-motion);
   }
   .spec {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows var(--viewer-motion);
+    width: 300px;
+    transition: width var(--viewer-motion);
   }
   .clip {
     display: flex;
@@ -317,20 +401,18 @@ for (const item of catalog) {
       opacity var(--viewer-motion),
       visibility var(--viewer-motion);
   }
-  .menu .clip {
+  .menu .clip,
+  .spec .clip {
     height: 100%;
   }
   .spec .clip {
-    flex-direction: column;
     justify-content: flex-start;
   }
   :global(.menu-closed) .menu,
-  :global(.screen-only) .menu {
-    width: 0;
-  }
   :global(.spec-closed) .spec,
+  :global(.screen-only) .menu,
   :global(.screen-only) .spec {
-    grid-template-rows: 0fr;
+    width: 0;
   }
   :global(.menu-closed) .menu .clip,
   :global(.spec-closed) .spec .clip,
@@ -368,14 +450,14 @@ for (const item of catalog) {
     border-radius: 0 8px 8px 0;
   }
   .spec .handle {
-    --open: 45deg;
-    --closed: 225deg;
-    bottom: 100%;
-    left: calc(50% - 28px);
-    width: 56px;
-    height: 20px;
-    border-bottom: 0;
-    border-radius: 8px 8px 0 0;
+    --open: -45deg;
+    --closed: 135deg;
+    top: calc(50% - 28px);
+    right: 100%;
+    width: 20px;
+    height: 56px;
+    border-right: 0;
+    border-radius: 8px 0 0 8px;
   }
   .handle i {
     width: 6px;
@@ -430,13 +512,13 @@ for (const item of catalog) {
   .content {
     display: flex;
     flex: 1;
-    flex-direction: column;
     min-width: 0;
     min-height: 0;
   }
   .canvas {
     display: flex;
     flex: 1;
+    min-width: 0;
     min-height: 0;
     overflow: auto;
   }
@@ -447,6 +529,7 @@ for (const item of catalog) {
     width: 100%;
     height: 100%;
     overflow: auto;
+    position: relative;
     container-type: size;
   }
   .canvas.device {
@@ -471,10 +554,33 @@ for (const item of catalog) {
     height: 100% !important;
     outline: none;
   }
+  .marker {
+    position: absolute;
+    outline: 2px solid #d92d20;
+    outline-offset: 4px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .marker[hidden],
+  :global(.screen-only) .marker {
+    display: none;
+  }
+  .marker b {
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    min-width: 22px;
+    padding: 0 5px;
+    font: 700 12px/22px system-ui, sans-serif;
+    text-align: center;
+    color: white;
+    background: #d92d20;
+    border-radius: 11px;
+  }
   .size {
     position: absolute;
-    right: 12px;
-    bottom: calc(100% + 12px);
+    right: calc(100% + 12px);
+    bottom: 12px;
     display: flex;
     gap: 8px;
     align-items: center;
@@ -585,14 +691,14 @@ for (const item of catalog) {
   }
   section {
     flex: none;
-    max-height: 40dvh;
+    width: 300px;
     overflow: auto;
-    padding: 16px 24px;
-    border-top: 1px solid var(--viewer-line);
+    padding: 24px 20px;
+    border-left: 1px solid var(--viewer-line);
   }
-  code {
-    color: var(--viewer-muted);
-    overflow-wrap: anywhere;
+  h2 {
+    margin: 0;
+    font-size: 16px;
   }
   dl {
     display: grid;
@@ -604,6 +710,55 @@ for (const item of catalog) {
   section dl {
     margin-top: 8px;
   }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 12px 24px;
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--viewer-line);
+  }
+  ol > li[hidden] {
+    display: none;
+  }
+  ol > li > a {
+    display: inline-flex;
+    gap: 8px;
+    padding: 2px 8px 2px 2px;
+    font-weight: 650;
+    border-radius: 13px;
+  }
+  ol > li > a:hover {
+    background: var(--viewer-tint);
+  }
+  ol > li > a[aria-current] {
+    background: #fdeceb;
+  }
+  ol b {
+    min-width: 22px;
+    padding: 0 5px;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    color: white;
+    background: #d92d20;
+    border-radius: 11px;
+  }
+  section a {
+    color: inherit;
+    text-decoration: none;
+  }
+  section ul {
+    margin: 4px 0 0;
+    padding-left: 46px;
+  }
+  section ul a {
+    text-decoration: underline;
+  }
+  section a:focus-visible {
+    outline: 2px solid var(--viewer-brand);
+  }
   dt {
     color: var(--viewer-muted);
   }
@@ -611,12 +766,54 @@ for (const item of catalog) {
     margin: 0;
   }
 
+  /* Too narrow for a third column, so the description moves below the drawing. */
+  @media (max-width: 1024px) {
+    .content {
+      flex-direction: column;
+    }
+    .spec {
+      display: grid;
+      grid-template-rows: 1fr;
+      width: auto;
+      transition: grid-template-rows var(--viewer-motion);
+    }
+    .spec .clip {
+      flex-direction: column;
+      height: auto;
+    }
+    :global(.spec-closed) .spec,
+    :global(.screen-only) .spec {
+      grid-template-rows: 0fr;
+      width: auto;
+    }
+    .spec .handle {
+      --open: 45deg;
+      --closed: 225deg;
+      top: auto;
+      right: auto;
+      bottom: 100%;
+      left: calc(50% - 28px);
+      width: 56px;
+      height: 20px;
+      border: 1px solid var(--viewer-line);
+      border-bottom: 0;
+      border-radius: 8px 8px 0 0;
+    }
+    .size {
+      right: 12px;
+      bottom: calc(100% + 28px);
+    }
+    section {
+      width: auto;
+      max-height: 40dvh;
+      padding: 16px 24px;
+      border-top: 1px solid var(--viewer-line);
+      border-left: 0;
+    }
+  }
   @media (max-width: 760px) {
     .shell {
       flex-direction: column;
-    }
-    .size {
-      bottom: calc(100% + 28px);
     }
     .menu {
       display: grid;

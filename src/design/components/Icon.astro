@@ -1,0 +1,9 @@
+---
+import { svg, type IconName } from "./icons.ts";
+
+interface Props {
+  name: IconName;
+}
+---
+
+<Fragment set:html={svg(Astro.props.name)} />

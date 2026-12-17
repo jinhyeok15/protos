@@ -3,7 +3,11 @@ import type { StorybookConfig } from "@storybook/html-vite";
 
 export default {
   framework: "@storybook/html-vite",
-  stories: ["../design/**/*.mdx", "../design/**/*.stories.ts"],
+  stories: [
+    "../src/design/**/*.mdx",
+    "../src/design/**/*.stories.ts",
+    "../src/pages/**/_*.stories.ts",
+  ],
   addons: ["@storybook/addon-docs"],
   viteFinal: (config) => ({
     ...config,

@@ -1,0 +1,16 @@
+---
+import Alert from "../../../../design/components/Alert.astro";
+import Button from "../../../../design/components/Button.astro";
+import SearchField from "../_SearchField.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "submit/error");
+---
+
+<Layout>
+  <SearchField value={copy.term} />
+  <Alert severity="error" data-target="message">{copy.message}</Alert>
+  <Button data-target="retry">{copy.retry}</Button>
+</Layout>

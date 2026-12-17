@@ -1,0 +1,19 @@
+---
+import Alert from "../../../design/components/Alert.astro";
+import Place from "./_Place.astro";
+import Review from "./_Review.astro";
+import Layout from "./_Layout.astro";
+import spec from "./_spec.ts";
+import { copyOf } from "../../../lib/copy.ts";
+
+const copy = copyOf(spec, "closed");
+---
+
+<Layout>
+  <Place status={copy.status} rating={copy.rating}>
+    <Alert slot="message" severity="warning" data-target="message">
+      {copy.message}
+    </Alert>
+    <Review author={copy.firstAuthor}>{copy.firstReview}</Review>
+  </Place>
+</Layout>

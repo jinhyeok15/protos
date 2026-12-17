@@ -1,131 +1,170 @@
-import { createHash } from "node:crypto";
-import type { Definition, Page, Spec, Status, Viewport } from "./types.ts";
+import type { Conditions, Flow, Page, Size, Spec, Viewport } from "./types.ts";
+import { sizeOf } from "./viewport.ts";
 
 const segment = /^[a-z0-9][a-z0-9_-]*$/;
-const reserved = ["cases", "variants"];
+const number = /^\d+(-\d+)*$/;
+// A segment made of numbers is the address of an annotation.
 export const isPath = (path: string) =>
-  path.split("/").every((s) => segment.test(s) && !reserved.includes(s));
+  path.split("/").every((s) => segment.test(s) && !number.test(s));
 
 export const screenOf = (file: string) =>
-  file.replace(/^\/(spec|design\/screens)\//, "").replace(/\/[^/]+$/, "");
+  file.replace(/^\/src\/pages\//, "").replace(/\/[^/]+$/, "");
 
-// Joins everything the planner defines for one state.
-export function define(spec: Spec, name: string): Definition {
-  const state: Partial<Definition> | undefined = name
-    ? spec.cases?.[name]
-    : spec.initial;
-  const { description, usecase, copy } = state ?? {};
+/** The files that may draw a page. */
+export const drawingsOf = (path: string) => [
+  `/src/pages/${path}.astro`,
+  `/src/pages/${path}/index.astro`,
+];
+
+// Joins everything the planner defines for one case.
+export function define(spec: Spec, name: string): Page["definition"] {
+  const definition = spec.cases[name]!;
   return {
-    devices: spec.devices,
-    description,
-    usecase,
-    copy: { ...spec.copy, ...copy },
-  };
-}
-
-export const revision = (definition: Definition) =>
-  createHash("sha256")
-    .update(JSON.stringify(definition))
-    .digest("hex")
-    .slice(0, 12);
-
-// The planner limits the devices and the designer picks the default among them.
-function limit(viewport: Viewport, allowed: string[] | undefined, file: string) {
-  const { devices, defaultDevice } = viewport;
-  const unknown = [...(allowed ?? []), defaultDevice ?? []]
-    .flat()
-    .filter((name) => !(name in devices));
-  if (unknown.length || allowed?.length === 0)
-    throw Error(`Unknown or missing device in ${file}: ${unknown.join(", ")}`);
-  if (!allowed) return viewport;
-  return {
-    ...viewport,
-    devices: Object.fromEntries(
-      Object.entries(devices).filter(([name]) => allowed.includes(name)),
-    ),
-    defaultDevice:
-      defaultDevice && allowed.includes(defaultDevice)
-        ? defaultDevice
-        : allowed[0]!,
+    ...definition,
+    platforms: definition.platforms ?? spec.platforms,
+    sizes: definition.sizes ?? spec.sizes,
+    copy: { ...spec.copy, ...definition.copy },
   };
 }
 
 type Files<T> = Record<string, T>;
 export interface Sources {
   specs: Files<Spec>;
-  layouts?: Files<Page["Layout"]>;
-  previews?: Files<Page["Preview"]>;
+  /** Every page file, whether or not a definition exists for it. */
+  drawings?: string[];
   viewports?: Files<Partial<Viewport>>;
-  confirmations?: Files<Record<string, string>>;
+  flows?: Files<Flow>;
   defaults: Viewport;
+  sizes: Record<Size, number>;
 }
 
 // Definitions decide which pages exist. Drawings are matched to them by path.
 export function routes({
   specs,
-  layouts = {},
-  previews = {},
+  drawings = [],
   viewports = {},
-  confirmations = {},
+  flows = {},
   defaults,
+  sizes,
 }: Sources): Page[] {
   const found = new Map<string, Page>();
-  const drawn = new Set<string>();
-  const add = (item: Page) => {
-    if (found.has(item.path)) throw Error("Duplicate URL /" + item.path);
-    found.set(item.path, item);
+  const codes = new Map<string, string>();
+  const matched = new Set<string>();
+  const unique = (code: string, file: string) => {
+    if (!code.trim()) throw Error("Missing code in " + file);
+    if (codes.has(code))
+      throw Error(`Duplicate code ${code} in ${codes.get(code)} and ${file}`);
+    codes.set(code, file);
   };
-  for (const [file, spec] of Object.entries(specs)) {
+  const add = (page: Page) => {
+    if (found.has(page.path)) throw Error("Duplicate URL /" + page.path);
+    found.set(page.path, page);
+  };
+  // Keeps the devices on which the content appears and picks the one to open with.
+  const limit = (viewport: Viewport, conditions: Conditions[], place: string) => {
+    const devices = Object.fromEntries(
+      Object.entries(viewport.devices).filter(([, { platform, width }]) =>
+        conditions.every(
+          (x) =>
+            (x.platforms?.includes(platform) ?? true) &&
+            (x.sizes?.includes(sizeOf(width, sizes)) ?? true),
+        ),
+      ),
+    );
+    const names = Object.keys(devices);
+    if (!names.length) throw Error("No device can show " + place);
+    const all = names.length === Object.keys(viewport.devices).length;
+    const { defaultDevice } = viewport;
+    const opens = defaultDevice !== null && defaultDevice in devices;
+    return { all, devices, defaultDevice: opens ? defaultDevice : null };
+  };
+
+  const ordered = Object.entries(specs).sort(([, a], [, b]) =>
+    a.code.localeCompare(b.code),
+  );
+  for (const [file, spec] of ordered) {
     const screen = screenOf(file);
     if (!isPath(screen)) throw Error("Invalid path " + file);
-    const root = "/design/screens/" + screen;
-    const Layout = layouts[root + "/Layout.astro"];
-    const viewport = limit(
-      { ...defaults, ...viewports[root + "/viewports.ts"] },
-      spec.devices,
-      file,
-    );
-    const confirmed = confirmations[root + "/confirmed.json"] ?? {};
-    for (const name of ["", ...Object.keys(spec.cases ?? {})]) {
-      if (name && (!isPath(name) || name === "initial"))
-        throw Error(`Invalid case "${name}" in ${file}`);
+    unique(spec.code, file);
+    const viewport = {
+      ...defaults,
+      ...viewports[`/src/pages/${screen}/_viewports.ts`],
+    };
+    if (viewport.defaultDevice && !(viewport.defaultDevice in viewport.devices))
+      throw Error(`Unknown device "${viewport.defaultDevice}" for ${screen}`);
+    for (const name of Object.keys(spec.cases)) {
+      const place = `"${name}" in ${file}`;
+      if (!isPath(name)) throw Error("Invalid case " + place);
       const definition = define(spec, name);
-      for (const field of name ? (["description", "usecase"] as const) : [])
-        if (!definition[field]?.trim())
-          throw Error(`Missing ${field} for "${name}" in ${file}`);
-      for (const [key, text] of Object.entries(definition.copy))
-        if (!text?.trim())
-          throw Error(`Missing copy "${key}" for "${name}" in ${file}`);
-      const base = name ? `${root}/cases/${name}` : root;
-      const main = base + "/Preview.astro";
-      const path = name ? `${screen}/${name}` : screen;
-      const status: Status = !Layout || !previews[main]
-        ? "needed"
-        : confirmed[name || "initial"] === revision(definition)
-          ? "ready"
-          : "review";
-      const item = { screen, definition, viewport, Layout, status };
-      drawn.add(main);
-      add({ ...item, path, Preview: previews[main] });
-      for (const variant of Object.keys(previews)
-        .filter((x) => x.startsWith(base + "/variants/"))
-        .sort()) {
-        const suffix = variant
-          .slice((base + "/variants/").length)
-          .replace(/\/?Preview\.astro$/, "");
-        if (!isPath(suffix) || suffix.split("/").length > 2)
-          throw Error("Invalid path " + variant);
-        drawn.add(variant);
-        add({ ...item, path: `${path}/${suffix}`, Preview: previews[variant] });
+      const { annotations = [], copy } = definition;
+      for (const [key, text] of Object.entries({
+        name: definition.name,
+        description: definition.description,
+        ...copy,
+      }))
+        if (!text?.trim()) throw Error(`Missing ${key} for ${place}`);
+      const base = name === "initial" ? screen : `${screen}/${name}`;
+      const files = drawingsOf(base).filter((x) => drawings.includes(x));
+      if (files.length > 1) throw Error("Drawn twice: " + files.join(", "));
+      files.forEach((x) => matched.add(x));
+      const common = {
+        screen,
+        base,
+        spec,
+        definition,
+        drawn: files.length > 0,
+      };
+      const page = (path: string, conditions: Conditions[], free: boolean) => {
+        const { all, ...rest } = limit(viewport, conditions, place);
+        const fitWindow = free && all;
+        const first = fitWindow ? null : Object.keys(rest.devices)[0]!;
+        return {
+          ...common,
+          path,
+          fitWindow,
+          viewport: {
+            ...viewport,
+            ...rest,
+            defaultDevice: rest.defaultDevice ?? first,
+          },
+        } satisfies Page;
+      };
+      add(page(base, [definition], !annotations.some((x) => x.platforms)));
+      const used = new Set<string>();
+      for (const annotation of annotations) {
+        const { no } = annotation;
+        if (!number.test(no) || used.has(no))
+          throw Error(`Invalid or repeated number "${no}" for ${place}`);
+        used.add(no);
+        add({
+          ...page(`${base}/${no}`, [definition, annotation], true),
+          annotation,
+        });
       }
     }
   }
-  const defined = new Set(Object.keys(specs).map(screenOf));
-  const orphans = [
-    ...Object.keys(previews).filter((file) => !drawn.has(file)),
-    ...Object.keys(layouts).filter((file) => !defined.has(screenOf(file))),
-  ];
+
+  const orphans = drawings.filter((file) => !matched.has(file));
   if (orphans.length)
     throw Error("Design without a definition: " + orphans.join(", "));
+
+  const exists = (path: string, place: string) => {
+    const page = found.get(path.slice(1));
+    if (!page || page.annotation) throw Error(`Unknown screen ${path} in ${place}`);
+  };
+  for (const { annotation, path } of found.values())
+    annotation?.to?.forEach((target) => exists(target, "/" + path));
+  for (const [file, flow] of Object.entries(flows)) {
+    unique(flow.code, file);
+    const steps = flow.steps.map((step) => step.no);
+    for (const { no, page, to = [] } of flow.steps) {
+      if (!number.test(no) || steps.indexOf(no) !== steps.lastIndexOf(no))
+        throw Error(`Invalid or repeated number "${no}" in ${file}`);
+      if (page) exists(page, file);
+      for (const next of to)
+        if (!steps.includes(next.no))
+          throw Error(`Unknown step "${next.no}" in ${file}`);
+    }
+  }
   return [...found.values()];
 }

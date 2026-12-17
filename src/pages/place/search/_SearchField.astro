@@ -1,0 +1,28 @@
+---
+import Button from "../../../design/components/Button.astro";
+import Input from "../../../design/components/Input.astro";
+import spec from "./_spec.ts";
+
+interface Props {
+  value?: string;
+}
+const { copy } = spec;
+---
+
+<div class="flex flex-wrap gap-2" data-search-field>
+  <Input
+    class="w-40 grow"
+    data-target="search-input"
+    aria-label={copy.label}
+    placeholder={copy.placeholder}
+    value={Astro.props.value}
+    autocomplete="off"
+  />
+  <Button data-target="search" data-search disabled>{copy.search}</Button>
+  <Button class="w-full" data-clear variant="secondary" hidden>{copy.clear}</Button>
+</div>
+<script>
+  import { connectSearchField } from "./_search-field.ts";
+  document
+    .querySelectorAll<HTMLElement>("[data-search-field]").forEach(connectSearchField);
+</script>

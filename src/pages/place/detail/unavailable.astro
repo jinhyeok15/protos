@@ -1,0 +1,14 @@
+---
+import Button from "../../../design/components/Button.astro";
+import Layout from "./_Layout.astro";
+import spec from "./_spec.ts";
+import { copyOf } from "../../../lib/copy.ts";
+
+const copy = copyOf(spec, "unavailable");
+---
+
+<Layout>
+  <h1 class="text-title">{copy.heading}</h1>
+  <p class="text-supporting text-muted">{copy.guidance}</p>
+  <Button data-target="find">{copy.find}</Button>
+</Layout>

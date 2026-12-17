@@ -1,0 +1,16 @@
+---
+import SearchField from "../_SearchField.astro";
+import Types from "../_Types.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "submit/empty");
+---
+
+<Layout>
+  <SearchField value={copy.term} />
+  <h2 class="mt-2 text-heading">{copy.heading}</h2>
+  <p class="text-supporting text-muted" data-target="guidance">{copy.guidance}</p>
+  <Types target="types" />
+</Layout>

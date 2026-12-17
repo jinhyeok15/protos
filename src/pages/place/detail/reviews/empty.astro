@@ -1,0 +1,16 @@
+---
+import Button from "../../../../design/components/Button.astro";
+import Place from "../_Place.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "reviews/empty");
+---
+
+<Layout>
+  <Place status={copy.status} rating={copy.rating}>
+    <p class="text-supporting text-muted">{copy.guidance}</p>
+    <Button variant="secondary" data-target="write">{copy.write}</Button>
+  </Place>
+</Layout>

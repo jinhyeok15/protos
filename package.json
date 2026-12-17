@@ -15,9 +15,8 @@
     "agents:sync": "node .agents/scripts/sync.ts",
     "agents:check": "node .agents/scripts/sync.ts --check",
     "typecheck": "astro check",
-    "check": "pnpm agents:check && pnpm typecheck && node --test tests/*.test.ts && pnpm build && pnpm build:storybook",
-    "new-page": "node scripts/new-page.ts",
-    "confirm-design": "node scripts/confirm-design.ts"
+    "check": "pnpm agents:check && pnpm typecheck && node --test tests/*.test.ts && pnpm build && node scripts/check-targets.ts && pnpm build:storybook",
+    "new-page": "node scripts/new-page.ts"
   },
   "dependencies": {
     "astro": "7.5.1",

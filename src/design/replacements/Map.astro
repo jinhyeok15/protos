@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  label: string;
+}
+const { label, ...attrs } = Astro.props;
+---
+
+<div role="img" aria-label={label} {...attrs}>
+  <svg
+    class="h-full w-full rounded-curve"
+    viewBox="0 0 400 400"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <path fill="#e9f3ea" d="M0 0h400v400H0z"></path>
+    <path fill="#bfe0c5" d="M40 60h130v120H40zM230 220h130v130H230z"></path>
+    <path fill="#b9d9f2" d="M0 290q110-60 190 20t210 60v30H0z"></path>
+    <path
+      fill="none"
+      stroke="white"
+      stroke-width="14"
+      d="M200 0v400M0 200h400M0 40l400 300"></path>
+    <g fill="#5a42df" stroke="white" stroke-width="4">
+      <circle cx="105" cy="120" r="14"></circle>
+      <circle cx="290" cy="280" r="14"></circle>
+      <circle cx="250" cy="110" r="14"></circle>
+    </g>
+  </svg>
+</div>

@@ -1,140 +1,213 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ratio } from "../src/lib/ratio.ts";
-import defaults from "../design/foundations/viewports.ts";
-import { define, revision, routes } from "../src/lib/routes.ts";
-import type { Sources } from "../src/lib/routes.ts";
-import type { Page, Spec } from "../src/lib/types.ts";
 import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
+import release from "../feature.ts";
+import defaults from "../src/design/foundations/viewports.ts";
+import { copyOf } from "../src/lib/copy.ts";
+import { ratio } from "../src/lib/ratio.ts";
+import { isPath, routes } from "../src/lib/routes.ts";
+import type { Sources } from "../src/lib/routes.ts";
+import type { Annotation, Case, Flow, Spec } from "../src/lib/types.ts";
+import { readSizes, sizeOf } from "../src/lib/viewport.ts";
 
-// Stands in for an Astro component. The router only checks that it exists.
-const drawing = (() => {}) as unknown as Page["Preview"];
-const root = "/design/screens/shop";
-const main = root + "/cases/open/Preview.astro";
+// Drawings and design values. The viewer's own pages follow other rules.
+const drawn = (extensions: string) =>
+  [
+    ...fs.globSync(`src/design/**/*.{${extensions},}`),
+    ...fs.globSync(`src/pages/*/**/*.{${extensions},}`),
+  ].filter((file) => extensions.split(",").some((x) => file.endsWith("." + x)));
+const root = "/src/pages/shop/";
+const open: Case = {
+  name: "Details",
+  description: "A fixture",
+  copy: { heading: "Details" },
+};
 const spec = {
+  code: "SHP-001",
+  name: "Shop",
+  breadcrumb: ["Home", "Shop"],
   copy: { title: "Shop" },
-  cases: {
-    open: {
-      description: "A fixture",
-      usecase: "Opening shows details.",
-      copy: { heading: "Details" },
-    },
-  },
+  cases: { initial: { name: "Initial", description: "A fixture" }, open },
 } satisfies Spec;
 const base: Sources = {
-  specs: { "/spec/shop/spec.ts": spec },
-  layouts: { [root + "/Layout.astro"]: drawing },
-  previews: { [root + "/Preview.astro"]: drawing, [main]: drawing },
+  specs: { [root + "_spec.ts"]: spec },
+  drawings: [root + "index.astro", root + "open.astro"],
   defaults,
+  sizes: { compact: 0, medium: 600, expanded: 840 },
 };
-const withCase = (
-  change: Partial<(typeof spec)["cases"]["open"]>,
-): Sources => ({
+const withSpec = (change: Partial<Spec>): Sources => ({
   ...base,
-  specs: {
-    "/spec/shop/spec.ts": {
-      ...spec,
-      cases: { open: { ...spec.cases.open, ...change } },
-    },
-  },
+  specs: { [root + "_spec.ts"]: { ...spec, ...change } },
 });
-const confirmations = {
-  [root + "/confirmed.json"]: {
-    initial: revision(define(spec, "")),
-    open: revision(define(spec, "open")),
-  },
+const withCase = (change: Partial<Case>) =>
+  withSpec({ cases: { ...spec.cases, open: { ...open, ...change } } });
+const note: Annotation = {
+  no: "1",
+  target: "heading",
+  title: "Heading",
+  description: ["A fixture"],
 };
-const statuses = (input: Sources) => routes(input).map((x) => x.status);
-test("definitions decide the pages and variants share their definition", () => {
-  const variant = root + "/cases/open/variants/ios/compact/Preview.astro";
-  const all = routes({ ...base, previews: { ...base.previews, [variant]: drawing } });
-  assert.deepEqual(
-    all.map((x) => x.path),
-    ["shop", "shop/open", "shop/open/ios/compact"],
-  );
-  assert.deepEqual(all[1]?.definition.copy, {
+const at = (input: Sources, path: string) =>
+  routes(input).find((x) => x.path === path)!;
+const devices = (input: Sources, path = "shop/open") => {
+  const { viewport, fitWindow } = at(input, path);
+  return [Object.keys(viewport.devices), viewport.defaultDevice, fitWindow];
+};
+const everyDevice = Object.keys(defaults.devices);
+
+test("definitions decide the pages and share the wording of their screen", () => {
+  assert.deepEqual(routes(base).map((x) => x.path), ["shop", "shop/open"]);
+  assert.deepEqual(at(base, "shop/open").definition.copy, {
     title: "Shop",
     heading: "Details",
   });
-  assert.equal(all[2]?.definition, all[1]?.definition);
 });
 test("a definition without a drawing needs design", () => {
-  assert.deepEqual(statuses({ specs: base.specs, defaults }), ["needed", "needed"]);
-  const previews = { [root + "/Preview.astro"]: drawing };
-  assert.deepEqual(statuses({ ...base, previews, confirmations }), [
-    "ready",
-    "needed",
-  ]);
-});
-test("changing a definition asks for a design review of that state", () => {
-  assert.deepEqual(statuses({ ...base, confirmations }), ["ready", "ready"]);
-  for (const change of [{ usecase: "Changed." }, { copy: { heading: "New" } }])
-    assert.deepEqual(statuses({ ...withCase(change), confirmations }), [
-      "ready",
-      "review",
-    ]);
-});
-test("a drawing without a definition fails", () => {
-  const specs = { "/spec/shop/spec.ts": { ...spec, cases: {} } };
-  assert.throws(() => routes({ ...base, specs }), /without a definition/);
-  assert.throws(() => routes({ ...base, specs: {} }), /without a definition/);
-});
-test("incomplete definitions and colliding paths fail", () => {
-  assert.throws(() => routes(withCase({ usecase: " " })), /usecase/);
-  assert.throws(() => routes(withCase({ copy: { heading: "" } })), /heading/);
-  assert.throws(
-    () =>
-      routes({
-        ...base,
-        specs: { ...base.specs, "/spec/shop/open/spec.ts": spec },
-      }),
-    /Duplicate/,
+  const drawings = [root + "index.astro"];
+  assert.deepEqual(
+    routes({ ...base, drawings }).map((x) => x.drawn),
+    [true, false],
   );
 });
-test("a screen overrides single viewport values", () => {
-  const viewports = { [root + "/viewports.ts"]: { maxWidth: 470 } };
-  assert.deepEqual(routes({ ...base, viewports })[0]?.viewport, {
-    ...defaults,
-    maxWidth: 470,
-  });
+test("a drawing needs exactly one definition", () => {
+  const { open: _, ...cases } = spec.cases;
+  assert.throws(() => routes(withSpec({ cases })), /without a definition/);
+  assert.throws(() => routes({ ...base, specs: {} }), /without a definition/);
+  const drawings = [...base.drawings!, root + "open/index.astro"];
+  assert.throws(() => routes({ ...base, drawings }), /Drawn twice/);
 });
-test("the planner limits devices and the designer picks the default", () => {
-  const open = (devices?: string[], defaultDevice: string | null = null) => {
-    const { viewport } = routes({
-      ...base,
-      specs: { "/spec/shop/spec.ts": { ...spec, devices } },
-      viewports: { [root + "/viewports.ts"]: { defaultDevice } },
-    })[0]!;
-    return [Object.keys(viewport.devices), viewport.defaultDevice];
-  };
-  const all = Object.keys(defaults.devices);
-  assert.deepEqual(open(), [all, null]);
-  assert.deepEqual(open(undefined, "phone"), [all, "phone"]);
-  assert.deepEqual(open(["phone"]), [["phone"], "phone"]);
-  assert.deepEqual(open(["phone", "tablet"], "tablet")[1], "tablet");
-  assert.deepEqual(open(["phone"], "desktop"), [["phone"], "phone"]);
-  for (const devices of [["watch"], []])
-    assert.throws(() => open(devices), /device/);
-  assert.throws(() => open(undefined, "watch"), /watch/);
+test("incomplete definitions, repeated codes and colliding paths fail", () => {
+  assert.throws(() => routes(withCase({ description: " " })), /description/);
+  assert.throws(() => routes(withCase({ copy: { heading: "" } })), /heading/);
+  const other = (path: string, code: string) => ({
+    ...base,
+    specs: { ...base.specs, [path]: { ...spec, code } },
+  });
+  assert.throws(() => routes(other(root + "open/_spec.ts", "B")), /Duplicate URL/);
+  assert.throws(
+    () => routes(other("/src/pages/cart/_spec.ts", spec.code)),
+    /Duplicate code/,
+  );
+});
+test("every note has its own address and shows the drawing of its case", () => {
+  const input = withCase({
+    annotations: [note, { ...note, no: "1-1", to: ["/shop"] }],
+  });
+  assert.deepEqual(
+    routes(input).map((x) => x.path),
+    ["shop", "shop/open", "shop/open/1", "shop/open/1-1"],
+  );
+  assert.equal(at(input, "shop/open/1-1").base, "shop/open");
+  assert.equal(at(input, "shop/open/1-1").annotation?.no, "1-1");
+  assert.equal(isPath("shop/1-1"), false);
+});
+test("notes need a unique number and lead to screens that exist", () => {
+  for (const annotations of [
+    [note, note],
+    [{ ...note, no: "first" }],
+    [{ ...note, to: ["/shop/missing" as const] }],
+    [note, { ...note, no: "2", to: ["/shop/open/1" as const] }],
+  ])
+    assert.throws(
+      () => routes(withCase({ annotations })),
+      /repeated number|Unknown screen/,
+    );
+});
+test("platforms and sizes limit the devices independently", () => {
+  assert.deepEqual(devices(base), [everyDevice, null, true]);
+  assert.deepEqual(devices(withSpec({ platforms: ["ios"] })), [
+    ["iphone", "ipad"],
+    "iphone",
+    false,
+  ]);
+  assert.deepEqual(devices(withCase({ sizes: ["compact"] })), [
+    ["iphone", "android"],
+    "iphone",
+    false,
+  ]);
+  const both = withCase({ platforms: ["ios"], sizes: ["medium"] });
+  assert.deepEqual(devices(both), [["ipad"], "ipad", false]);
+  assert.deepEqual(devices(both, "shop"), [everyDevice, null, true]);
+  assert.throws(
+    () => routes(withCase({ platforms: ["pc"], sizes: ["compact"] })),
+    /No device/,
+  );
+});
+test("a note for one platform needs a device to be chosen", () => {
+  const ios = withCase({ annotations: [{ ...note, platforms: ["ios"] }] });
+  assert.deepEqual(devices(ios), [everyDevice, "iphone", false]);
+  assert.deepEqual(devices(ios, "shop/open/1")[0], ["iphone", "ipad"]);
+  const wide = withCase({ annotations: [{ ...note, sizes: ["expanded"] }] });
+  assert.deepEqual(devices(wide), [everyDevice, null, true]);
+  assert.deepEqual(devices(wide, "shop/open/1")[0], ["pc"]);
+});
+test("the designer picks the device a screen opens with", () => {
+  const viewports = (defaultDevice: string) => ({
+    [root + "_viewports.ts"]: { defaultDevice, maxWidth: 470 },
+  });
+  const chosen = { ...base, viewports: viewports("ipad") };
+  assert.deepEqual(devices(chosen), [everyDevice, "ipad", true]);
+  assert.equal(at(chosen, "shop").viewport.maxWidth, 470);
+  const pc = { ...withSpec({ platforms: ["pc"] }), viewports: viewports("ipad") };
+  assert.deepEqual(devices(pc), [["pc"], "pc", false]);
+  assert.throws(
+    () => routes({ ...base, viewports: viewports("watch") }),
+    /watch/,
+  );
+});
+test("workflow steps lead to steps and screens that exist", () => {
+  const flow = (step: Partial<Flow["steps"][number]>): Sources => ({
+    ...base,
+    flows: {
+      "/src/flows/buy.ts": {
+        code: "SHP-F01",
+        name: "Buy",
+        location: "Shop",
+        steps: [{ no: "1", type: "page", title: "Shop", ...step }],
+      },
+    },
+  });
+  assert.equal(routes(flow({ page: "/shop" })).length, 2);
+  assert.throws(() => routes(flow({ page: "/cart" })), /Unknown screen/);
+  assert.throws(() => routes(flow({ to: [{ no: "2" }] })), /Unknown step/);
+});
+test("removed wording shows its name in the drawing", () => {
+  const copy: Record<string, string> = copyOf(spec, "open");
+  assert.equal(copy.heading, "Details");
+  assert.equal(copy.title, "Shop");
+  assert.equal(copy.gone, "[gone]");
+});
+test("the feature uses its branch name and a release version", () => {
+  assert.match(release.version, /^\d+\.\d+\.\d+$/);
+  assert.match(release.feature.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  for (const text of [release.feature.title, release.feature.description])
+    assert.ok(text.trim());
+});
+test("width classes start at the registered breakpoints", () => {
+  const sizes = readSizes(baseCss);
+  assert.deepEqual(
+    [sizes.medium - 1, sizes.medium, sizes.expanded].map((x) => sizeOf(x, sizes)),
+    ["compact", "medium", "expanded"],
+  );
 });
 test("designs respond to their container instead of the browser window", () => {
-  for (const file of fs.globSync("design/**/*.{astro,css}"))
+  for (const file of drawn("astro,css"))
     assert.doesNotMatch(
       fs.readFileSync(file, "utf8"),
       /@media[^{]*(width|height|orientation|aspect-ratio)|\d[sdl]?v(w|h|i|b|min|max)\b/,
       file + " should use @container and cqi or cqb units",
     );
 });
-const baseCss = fs.readFileSync("design/foundations/base.css", "utf8");
+const baseCss = fs.readFileSync("src/design/foundations/base.css", "utf8");
 const tokens = baseCss.match(/^\s*--.*$/gm)!;
 test("every design token states its group and purpose", () => {
   // Names such as --text-title--line-height belong to the token before them.
   for (const line of tokens.filter((line) => !/--\w[\w-]*?--/.test(line)))
     assert.match(
       line,
-      /^\s*--[\w-]+: [^;]+; \/\* (Color|Spacing|Corner|Typography|Typeface|Weight): .+ \*\/$/,
+      /^\s*--[\w-]+: [^;]+; \/\* (Color|Spacing|Corner|Typography|Typeface|Weight|Breakpoint): .+ \*\/$/,
     );
 });
 test("a text size and a color never share a name", () => {
@@ -152,7 +225,7 @@ test("drawings use only registered Tailwind classes", async () => {
     else if (value && typeof value === "object")
       for (const item of Object.values(value)) add(item, file);
   };
-  for (const file of fs.globSync("design/**/*.{astro,ts}")) {
+  for (const file of drawn("astro,ts")) {
     const code = fs.readFileSync(file, "utf8");
     for (const [, value] of code.matchAll(/class(?:Name)?\s*=\s*["']([^"'$]+)["']/g))
       add(value, file);
@@ -188,10 +261,10 @@ test("drawings use only registered Tailwind classes", async () => {
   }
 });
 test("previews do not navigate", () => {
-  for (const file of fs.globSync("design/**/*.astro"))
+  for (const file of drawn("astro"))
     assert.doesNotMatch(
       fs.readFileSync(file, "utf8"),
-      /<form\b|\bhref=(?!"#)|\blocation\b/,
+      /<form\b|\bhref=(?!"#)|\blocation\s*[.=]/,
       file,
     );
 });

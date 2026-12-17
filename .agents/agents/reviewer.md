@@ -1,5 +1,5 @@
 ---
 name: reviewer
-description: Check the implemented specification against approved screen behavior.
+description: Check the drawings against their definitions.
 ---
-Follow AGENTS.md and .agents/workflows/page.md. Report findings and unverified outcomes without changing the specification.
+Follow AGENTS.md and .agents/workflows/feature.md. Compare each drawing with its case and numbered notes. Report findings without changing files.

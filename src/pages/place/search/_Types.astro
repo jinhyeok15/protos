@@ -1,0 +1,19 @@
+---
+import Chip from "../../../design/components/Chip.astro";
+import spec from "./_spec.ts";
+
+interface Props {
+  target: string;
+  /** Adds All as the chosen type, to filter results. */
+  filter?: boolean;
+}
+const { target, filter } = Astro.props;
+const { copy } = spec;
+---
+
+<div class="flex flex-wrap gap-2" data-target={target}>
+  {filter && <Chip selected>{copy.all}</Chip>}
+  <Chip>{copy.parks}</Chip>
+  <Chip>{copy.trails}</Chip>
+  <Chip>{copy.gardens}</Chip>
+</div>

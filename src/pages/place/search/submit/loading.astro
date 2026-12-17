@@ -1,0 +1,19 @@
+---
+import SearchField from "../_SearchField.astro";
+import Skeleton from "../../../../design/components/Skeleton.astro";
+import Layout from "../_Layout.astro";
+import spec from "../_spec.ts";
+import { copyOf } from "../../../../lib/copy.ts";
+
+const copy = copyOf(spec, "submit/loading");
+---
+
+<Layout>
+  <SearchField value={copy.term} />
+  <section class="grid gap-gap" data-target="loading" aria-busy="true">
+    <p class="text-supporting text-muted">{copy.loading}</p>
+    <Skeleton variant="rectangular" />
+    <Skeleton variant="rectangular" />
+    <Skeleton variant="rectangular" />
+  </section>
+</Layout>

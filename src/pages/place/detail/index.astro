@@ -1,0 +1,16 @@
+---
+import Place from "./_Place.astro";
+import Review from "./_Review.astro";
+import Layout from "./_Layout.astro";
+import spec from "./_spec.ts";
+import { copyOf } from "../../../lib/copy.ts";
+
+const copy = copyOf(spec, "initial");
+---
+
+<Layout>
+  <Place status={copy.status} rating={copy.rating}>
+    <Review author={copy.firstAuthor}>{copy.firstReview}</Review>
+    <Review author={copy.secondAuthor}>{copy.secondReview}</Review>
+  </Place>
+</Layout>

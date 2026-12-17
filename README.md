@@ -1,6 +1,6 @@
 # protos
 
-Plan one product's screens by talking to an agent. Every approved screen state gets its own link and a short specification that client developers can follow.
+Plan one product's screens by talking to an agent. Every screen state gets its own link and a short description that the product's developers and agents can follow.
 
 ## How do I see the screens?
 
@@ -11,18 +11,20 @@ nvm use
 pnpm dev
 ```
 
-Open [the case viewer](http://127.0.0.1:4321/) and choose a case from the side menu. The specification appears above the screen. Copy the address to point someone to that exact state. If a command fails, ask your agent to complete the first-time setup.
+Open [the case viewer](http://127.0.0.1:4321/) and choose a case from the side menu. The description appears to the right of the screen. Choose a number to see the part it describes. Copy the address to point someone to that exact state. If a command fails, ask your agent to complete the first-time setup.
 
 Typing and other interaction within a state works. Buttons that lead to another state do nothing, so choose that state from the menu.
 
 ## How do I work with an agent?
 
-1. **Request** — “Propose a library search page with one match and an empty result. Wait for my approval.”
-2. **Decide** — Review the proposed flow and answer the open questions. For example, “Approved. Allow searches from two characters.”
-3. **Review** — The agent implements the approved scope, checks it and gives you the links. Ask for changes in the same way.
-4. **Release** — “Release this version” prepares a tagged specification version. “What changed since v1.0.0?” lists what a client needs to adopt.
+Tell your agent what to plan or draw. You do not need to know code or commands.
 
-The agent records your decisions in each screen's `page.md`, so another agent can continue from there.
+- “Start a feature for filtering places. It belongs to version 1.1.0.”
+- “When nothing matches, suggest a nearby city instead.”
+- “On iOS, ask for the location first.”
+- “Show this screen on iPhone by default.”
+
+The agent keeps each feature apart, checks the result and gives you the links to look at.
 
 ## How do I start a new product?
 

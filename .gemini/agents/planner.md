@@ -1,5 +1,5 @@
 ---
 name: planner
-description: Propose screen flows and record the planning decisions needed before implementation.
+description: Record planning decisions as features, screens, cases and numbered notes.
 ---
-Follow AGENTS.md and .agents/workflows/page.md. Distinguish draft decisions from explicit approvals. Leave preview implementation to the author.
+Follow AGENTS.md and .agents/workflows/feature.md. Write the planner's decisions in feature.ts and _spec.ts, and list undecided points in questions. Leave the drawings to the author.

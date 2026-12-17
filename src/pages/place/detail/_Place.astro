@@ -1,0 +1,52 @@
+---
+// The place itself. The default slot holds its reviews.
+import park from "../../../design/assets/park.svg";
+import Button from "../../../design/components/Button.astro";
+import Icon from "../../../design/components/Icon.astro";
+import spec from "./_spec.ts";
+
+interface Props {
+  status: string;
+  rating: string;
+  /** Replaces the label of Save once the place is saved. */
+  saved?: string;
+}
+const { status, rating, saved } = Astro.props;
+const { copy } = spec;
+---
+
+<slot name="message" />
+<div class="grid gap-gap @medium:grid-cols-2 @medium:gap-8">
+  <img
+    class="h-auto w-full rounded-curve"
+    src={park.src}
+    alt=""
+    width="360"
+    height="210"
+  />
+  <div class="grid content-start gap-gap">
+    <div>
+      <h1 class="text-title">{copy.name}</h1>
+      <p class="text-supporting text-muted">{copy.type}</p>
+    </div>
+    <p class="flex items-center gap-2 text-supporting" data-target="rating">
+      <span class="text-brand"><Icon name="star" /></span>{rating}
+    </p>
+    <div class="grid grid-cols-2 gap-2">
+      <Button data-target="directions"><Icon name="pin" />&nbsp;{copy.directions}</Button>
+      <Button variant="secondary" data-target="save" aria-pressed={Boolean(saved)}>
+        <Icon name="heart" />&nbsp;{saved ?? copy.save}
+      </Button>
+    </div>
+    <dl class="m-0 grid gap-2 rounded-curve bg-surface p-gap text-supporting">
+      <dt class="text-muted">{copy.addressLabel}</dt>
+      <dd class="m-0">{copy.address}</dd>
+      <dt class="text-muted">{copy.hoursLabel}</dt>
+      <dd class="m-0">{status} · {copy.hours}</dd>
+    </dl>
+  </div>
+</div>
+<section class="grid gap-3" data-target="reviews">
+  <h2 class="text-heading">{copy.reviews}</h2>
+  <slot />
+</section>

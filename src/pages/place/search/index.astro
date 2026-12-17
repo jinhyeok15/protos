@@ -1,0 +1,36 @@
+---
+import SearchField from "./_SearchField.astro";
+import Term from "./_Term.astro";
+import Types from "./_Types.astro";
+import park from "../../../design/assets/park.svg";
+import Layout from "./_Layout.astro";
+import spec from "./_spec.ts";
+import { copyOf } from "../../../lib/copy.ts";
+
+const copy = copyOf(spec, "initial");
+---
+
+<Layout>
+  <div class="grid gap-gap @medium:grid-cols-2 @medium:gap-8">
+    <div class="grid content-start gap-gap">
+      <p class="text-supporting text-muted">{copy.introduction}</p>
+      <SearchField />
+      <h2 class="mt-2 text-heading">{copy.browse}</h2>
+      <Types target="types" />
+      <section data-target="recent">
+        <h2 class="mt-2 text-heading">{copy.recent}</h2>
+        <ul class="m-0 list-none p-0">
+          <Term icon="clock">{copy.firstRecent}</Term>
+          <Term icon="clock">{copy.secondRecent}</Term>
+        </ul>
+      </section>
+    </div>
+    <img
+      class="order-first h-auto w-full rounded-curve @medium:order-last"
+      src={park.src}
+      alt=""
+      width="360"
+      height="210"
+    />
+  </div>
+</Layout>

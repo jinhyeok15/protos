@@ -1,0 +1,24 @@
+---
+import SearchField from "./_SearchField.astro";
+import Term from "./_Term.astro";
+import Layout from "./_Layout.astro";
+import spec from "./_spec.ts";
+import { copyOf } from "../../../lib/copy.ts";
+
+const copy = copyOf(spec, "typing");
+---
+
+<Layout>
+  <SearchField value={copy.term} />
+  <section data-target="suggestions">
+    <h2 class="text-heading">{copy.suggestions}</h2>
+    <ul class="m-0 list-none p-0">
+      <Term icon="pin">{copy.firstSuggestion}</Term>
+      <Term icon="pin">{copy.secondSuggestion}</Term>
+      <Term icon="pin">{copy.thirdSuggestion}</Term>
+    </ul>
+  </section>
+  <p class="hidden text-supporting text-muted pc:block" data-target="keyboard">
+    {copy.keyboard}
+  </p>
+</Layout>

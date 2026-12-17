@@ -1,0 +1,8 @@
+---
+import type { VariantProps } from "tailwind-variants/lite";
+import { skeletonVariants } from "./skeleton.ts";
+
+type Props = VariantProps<typeof skeletonVariants>;
+---
+
+<div class={skeletonVariants(Astro.props)} aria-hidden="true"></div>

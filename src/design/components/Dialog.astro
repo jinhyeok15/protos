@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { dialogVariants } from "./dialog.ts";
+
+interface Props extends Omit<HTMLAttributes<"div">, "class" | "title"> {
+  title: string;
+  description: string;
+}
+const { title, description, ...attrs } = Astro.props;
+const classes = dialogVariants();
+---
+
+<div class={classes.overlay()}>
+  <div role="dialog" aria-label={title} class={classes.content()} {...attrs}>
+    <h2 class={classes.title()}>{title}</h2>
+    <p class={classes.description()}>{description}</p>
+    <div class={classes.actions()}><slot /></div>
+  </div>
+</div>

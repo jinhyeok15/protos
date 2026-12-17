@@ -1,0 +1,10 @@
+---
+interface Props {
+  author: string;
+}
+---
+
+<figure class="m-0 rounded-curve border-2 border-solid border-line p-gap">
+  <blockquote class="m-0"><slot /></blockquote>
+  <figcaption class="text-supporting text-muted">{Astro.props.author}</figcaption>
+</figure>

@@ -1,0 +1,13 @@
+---
+import Icon from "../../../design/components/Icon.astro";
+import type { IconName } from "../../../design/components/icons.ts";
+
+interface Props {
+  icon: IconName;
+}
+---
+
+<li class="flex items-center gap-3 border-0 border-b-2 border-solid border-line py-3">
+  <span class="text-muted"><Icon name={Astro.props.icon} /></span>
+  <slot />
+</li>

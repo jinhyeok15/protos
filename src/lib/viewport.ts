@@ -1,4 +1,24 @@
-import type { Device, Viewport } from "./types.ts";
+import type { Device, Platform, Size, Viewport } from "./types.ts";
+
+export const platformNames: Record<Platform, string> = {
+  pc: "PC",
+  ios: "iOS",
+  android: "Android",
+};
+export const sizeNames: Size[] = ["compact", "medium", "expanded"];
+
+/** Reads where each width class starts from the registered breakpoints. */
+export function readSizes(css: string): Record<Size, number> {
+  const start = (name: Size) => {
+    const value = css.match(`--container-${name}: (\\d+)px;`)?.[1];
+    if (!value) throw Error(`Register --container-${name} in base.css`);
+    return Number(value);
+  };
+  return { compact: 0, medium: start("medium"), expanded: start("expanded") };
+}
+
+export const sizeOf = (width: number, sizes: Record<Size, number>) =>
+  sizeNames.findLast((name) => width >= sizes[name])!;
 
 export const deviceLabel = ({ name, width, height }: Device) =>
   `${name} ${width} × ${height}`;
@@ -12,11 +32,15 @@ export function deviceDetail(device?: Device) {
 }
 
 // Lists the sizing rules as [term, value] pairs for display.
-export function describeViewport(viewport: Viewport): [string, string][] {
-  const { layout, breakpoints, minWidth, maxWidth } = viewport;
+export function describeViewport(
+  { minWidth, maxWidth }: Viewport,
+  sizes: Record<Size, number>,
+): [string, string][] {
   return [
-    ["Layout", layout.charAt(0).toUpperCase() + layout.slice(1)],
-    ["Breakpoints", breakpoints.map((x) => x + "px").join(", ") || "None"],
+    [
+      "Breakpoints",
+      `Medium ${sizes.medium}px, Expanded ${sizes.expanded}px`,
+    ],
     [
       "Content width",
       `From ${minWidth}px ${maxWidth ? `to ${maxWidth}px` : "to the full screen"}`,
