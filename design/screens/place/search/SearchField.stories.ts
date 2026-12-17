@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
-import "../../../components/button.css";
-import "../../../components/input.css";
-import "./search-field.css";
+import { buttonVariants } from "../../../components/button.ts";
+import { inputVariants } from "../../../components/input.ts";
 import spec from "../../../../spec/place/search/spec.ts";
 import { connectSearchField } from "./search-field.ts";
 
@@ -36,10 +35,10 @@ export default {
   args: { value: "" },
   render({ value }) {
     const root = document.createElement("div");
-    root.className = "search-field";
-    root.innerHTML = `<input class="input" aria-label="${copy.label}" placeholder="${copy.placeholder}" autocomplete="off" />
-<button type="button" class="button button-primary" data-search>${copy.search}</button>
-<button type="button" class="button button-secondary" data-clear>${copy.clear}</button>`;
+    root.className = "grid gap-gap";
+    root.innerHTML = `<input class="${inputVariants()}" aria-label="${copy.label}" placeholder="${copy.placeholder}" autocomplete="off" />
+<button type="button" class="${buttonVariants()}" data-search>${copy.search}</button>
+<button type="button" class="${buttonVariants({ variant: "secondary" })}" data-clear>${copy.clear}</button>`;
     root.querySelector("input")!.value = value;
     connectSearchField(root);
     return root;

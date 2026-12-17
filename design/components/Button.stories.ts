@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
-import "./button.css";
+import type { VariantProps } from "tailwind-variants/lite";
+import { buttonVariants } from "./button.ts";
 
-interface Args {
+interface Args extends VariantProps<typeof buttonVariants> {
   label: string;
-  variant: "primary" | "secondary";
   disabled: boolean;
 }
 
@@ -29,7 +29,7 @@ export default {
     label: { control: "text", description: "The visible text." },
     variant: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: Object.keys(buttonVariants.variants.variant),
       description: "The level of emphasis.",
     },
     disabled: { control: "boolean", description: "Prevents the action." },
@@ -38,7 +38,7 @@ export default {
   render({ label, variant, disabled }) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `button button-${variant}`;
+    button.className = buttonVariants({ variant });
     button.disabled = disabled;
     button.textContent = label;
     return button;

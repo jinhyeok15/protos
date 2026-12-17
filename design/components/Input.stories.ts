@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
-import "./input.css";
+import { inputVariants } from "./input.ts";
 
 interface Args {
   label: string;
@@ -40,7 +40,7 @@ export default {
   },
   render({ label, placeholder, value, focused }) {
     const input = document.createElement("input");
-    input.className = focused ? "input is-focused" : "input";
+    input.className = inputVariants({ focused });
     input.setAttribute("aria-label", label);
     input.placeholder = placeholder;
     input.setAttribute("value", value);

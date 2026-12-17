@@ -6,6 +6,8 @@ import defaults from "../design/foundations/viewports.ts";
 import { define, revision, routes } from "../src/lib/routes.ts";
 import type { Sources } from "../src/lib/routes.ts";
 import type { Page, Spec } from "../src/lib/types.ts";
+import { fileURLToPath } from "node:url";
+import { compile } from "tailwindcss";
 
 // Stands in for an Astro component. The router only checks that it exists.
 const drawing = (() => {}) as unknown as Page["Preview"];
@@ -125,13 +127,65 @@ test("designs respond to their container instead of the browser window", () => {
       file + " should use @container and cqi or cqb units",
     );
 });
+const baseCss = fs.readFileSync("design/foundations/base.css", "utf8");
+const tokens = baseCss.match(/^\s*--.*$/gm)!;
 test("every design token states its group and purpose", () => {
-  const css = fs.readFileSync("design/foundations/base.css", "utf8");
-  for (const line of css.match(/^\s*--.*$/gm)!)
+  // Names such as --text-title--line-height belong to the token before them.
+  for (const line of tokens.filter((line) => !/--\w[\w-]*?--/.test(line)))
     assert.match(
       line,
-      /^\s*--[\w-]+: [^;]+; \/\* (Color|Spacing|Corner|Typography): .+ \*\/$/,
+      /^\s*--[\w-]+: [^;]+; \/\* (Color|Spacing|Corner|Typography|Typeface|Weight): .+ \*\/$/,
     );
+});
+test("a text size and a color never share a name", () => {
+  // Both would claim the same text-* class, and one would silently win.
+  const names = (kind: string) =>
+    tokens.flatMap((line) => line.match(`--${kind}-(\\w+):`)?.[1] ?? []);
+  const colors = names("color");
+  assert.deepEqual(names("text").filter((name) => colors.includes(name)), []);
+});
+test("drawings use only registered Tailwind classes", async () => {
+  const classes = new Map<string, string>();
+  const add = (value: unknown, file: string) => {
+    if (typeof value === "string")
+      for (const name of value.split(/\s+/).filter(Boolean)) classes.set(name, file);
+    else if (value && typeof value === "object")
+      for (const item of Object.values(value)) add(item, file);
+  };
+  for (const file of fs.globSync("design/**/*.{astro,ts}")) {
+    const code = fs.readFileSync(file, "utf8");
+    for (const [, value] of code.matchAll(/class(?:Name)?\s*=\s*["']([^"'$]+)["']/g))
+      add(value, file);
+    if (!code.includes("= tv(")) continue;
+    for (const item of Object.values(await import("../" + file))) {
+      const { base, slots, variants, compoundVariants } = Object(item);
+      add([base, slots, variants], file);
+      for (const compound of compoundVariants ?? [])
+        add([compound.class, compound.className], file);
+    }
+  }
+  assert.ok(classes.size);
+  const { build } = await compile(baseCss, {
+    loadStylesheet: async (id) => {
+      const path = fileURLToPath(import.meta.resolve(id));
+      return { path, base: "", content: fs.readFileSync(path, "utf8") };
+    },
+  });
+  let css = build([]);
+  for (const [name, file] of classes) {
+    assert.doesNotMatch(
+      name,
+      /-\[[^\]=]*\]|-\(|(^|:)(portrait|landscape):|-(screen|[sdl]?v[wh])$/,
+      `${name} in ${file} should use a registered value and follow its container`,
+    );
+    const next = build([name]);
+    assert.notEqual(
+      next,
+      css,
+      `${name} in ${file} does nothing. Register its value in base.css`,
+    );
+    css = next;
+  }
 });
 test("previews do not navigate", () => {
   for (const file of fs.globSync("design/**/*.astro"))

@@ -1,8 +1,9 @@
 ---
-import "./input.css";
 import type { HTMLAttributes } from "astro/types";
+import { inputVariants } from "./input.ts";
 
-type Props = HTMLAttributes<"input">;
+type Props = Omit<HTMLAttributes<"input">, "class"> & { class?: string };
+const { class: className, ...attrs } = Astro.props;
 ---
 
-<input class="input" {...Astro.props} />
+<input class={inputVariants({ class: className })} {...attrs} />

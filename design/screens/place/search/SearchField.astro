@@ -1,7 +1,6 @@
 ---
 import Button from "../../../components/Button.astro";
 import Input from "../../../components/Input.astro";
-import "./search-field.css";
 import type spec from "../../../../spec/place/search/spec.ts";
 import type { CopyOf } from "../../../../src/lib/types.ts";
 
@@ -11,7 +10,7 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<div class="search-field">
+<div class="grid gap-gap" data-search-field>
   <Input
     aria-label={copy.label}
     placeholder={copy.placeholder}
@@ -23,5 +22,5 @@ const { copy } = Astro.props;
 <script>
   import { connectSearchField } from "./search-field.ts";
   document
-    .querySelectorAll<HTMLElement>(".search-field").forEach(connectSearchField);
+    .querySelectorAll<HTMLElement>("[data-search-field]").forEach(connectSearchField);
 </script>

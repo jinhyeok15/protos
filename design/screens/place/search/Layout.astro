@@ -8,45 +8,18 @@ interface Props {
   viewport: Viewport;
 }
 const { copy, viewport } = Astro.props;
-const maxWidth = viewport.maxWidth ? viewport.maxWidth + "px" : "none";
+const maxWidth = viewport.maxWidth ? viewport.maxWidth + "px" : undefined;
 ---
 
-<main>
-  <p class="brand">↗ &nbsp; {copy.brand}</p>
-  <h1>{copy.title}</h1>
-  <img src={park.src} alt="" width="360" height="210" />
+<main class="m-auto grid gap-gap px-pad py-8" style={{ maxWidth }}>
+  <p class="text-logo text-brand">↗ &nbsp; {copy.brand}</p>
+  <h1 class="text-title">{copy.title}</h1>
+  <img
+    class="mt-1 mb-2 h-auto w-full rounded-curve"
+    src={park.src}
+    alt=""
+    width="360"
+    height="210"
+  />
   <slot />
 </main>
-<style define:vars={{ maxWidth }}>
-  main {
-    max-width: var(--maxWidth);
-    margin: auto;
-    padding: 32px var(--pad);
-    display: grid;
-    gap: var(--gap);
-  }
-  .brand {
-    color: var(--brand);
-    font-weight: 750;
-    letter-spacing: -0.04em;
-  }
-  h1 {
-    font-size: clamp(30px, 8cqi, 38px);
-    letter-spacing: -0.055em;
-    line-height: 1.1;
-  }
-  img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--curve);
-    margin: 4px 0 8px;
-  }
-  main :global(p:not(.brand)) {
-    color: var(--muted);
-    font-size: 14px;
-  }
-  main :global(h2) {
-    font-size: 21px;
-    letter-spacing: -0.04em;
-  }
-</style>

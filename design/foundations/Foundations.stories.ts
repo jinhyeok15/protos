@@ -12,37 +12,44 @@ const tokens = [
   purpose,
 }));
 
+const typeface = (name: string) =>
+  `font-family:var(--font-sans);font-size:var(${name});line-height:var(${name}--line-height);letter-spacing:var(${name}--letter-spacing);font-weight:var(${name}--font-weight)`;
 const samples = {
   Color: (name: string) =>
     `width:72px;height:48px;border-radius:8px;border:1px solid #0002;background:var(${name})`,
-  Spacing: (name: string) => `width:var(${name});height:24px;background:var(--brand)`,
+  Spacing: (name: string) => `width:var(${name});height:24px;background:var(--color-brand)`,
   Corner: (name: string) =>
-    `width:72px;height:72px;border:2px solid var(--brand);border-radius:var(${name})`,
-  Typography: (name: string) => `font:var(${name})`,
+    `width:72px;height:72px;border:2px solid var(--color-brand);border-radius:var(${name})`,
+  Typography: typeface,
+  Typeface: (name: string) => `font-family:var(${name})`,
+  Weight: (name: string) => `font-weight:var(${name})`,
 };
 
 const show = (
-  group: keyof typeof samples,
+  groups: (keyof typeof samples)[],
   description: string,
 ): StoryObj => ({
   render() {
     const list = document.createElement("div");
     list.style.cssText = "display:grid;gap:20px";
-    for (const { name, value, purpose } of tokens.filter(
-      (token) => token.group === group,
+    for (const { name, value, purpose, group } of groups.flatMap((group) =>
+      tokens
+        .filter((token) => token.group === group)
+        .map((token) => ({ ...token, group })),
     )) {
       const row = document.createElement("div");
       row.style.cssText =
         "display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:center";
       const sample = document.createElement("div");
       sample.style.cssText = samples[group](name);
-      if (group === "Typography") sample.textContent = "Find a place";
+      if (["Typography", "Typeface", "Weight"].includes(group))
+        sample.textContent = "Find a place";
       const text = document.createElement("div");
       const title = document.createElement("strong");
       title.textContent = name;
       const detail = document.createElement("div");
       detail.textContent = `${value} · ${purpose}`;
-      detail.style.cssText = "color:var(--muted);font-size:14px";
+      detail.style.cssText = "color:var(--color-muted);font-size:14px";
       text.append(title, detail);
       row.append(sample, text);
       list.append(row);
@@ -60,10 +67,13 @@ export default {
     docs: { canvas: { sourceState: "none" } },
   },
 } satisfies Meta;
-export const Colors = show("Color", "Choose a color by its purpose.");
-export const Spacing = show("Spacing", "The bar shows the actual distance.");
-export const Corners = show("Corner", "The outline shows the actual curve.");
-export const Typography = show("Typography", "Size, line height and typeface.");
+export const Colors = show(["Color"], "Choose a color by its purpose.");
+export const Spacing = show(["Spacing"], "The bar shows the actual distance.");
+export const Corners = show(["Corner"], "The outline shows the actual curve.");
+export const Typography = show(
+  ["Typography", "Typeface", "Weight"],
+  "Size, line height, weight and typeface.",
+);
 export const ScreenSizes: StoryObj = {
   name: "Screen sizes",
   render() {
@@ -76,7 +86,7 @@ export const ScreenSizes: StoryObj = {
     ] as [string, string][]) {
       const dt = document.createElement("dt");
       dt.textContent = term;
-      dt.style.color = "var(--muted)";
+      dt.style.color = "var(--color-muted)";
       const dd = document.createElement("dd");
       dd.textContent = value;
       dd.style.margin = "0";

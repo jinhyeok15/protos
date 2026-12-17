@@ -9,7 +9,7 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<p>{copy.summary}</p>
-<h2>{copy.name}</h2>
-<p>{copy.detail}</p>
+<p class="text-supporting text-muted">{copy.summary}</p>
+<h2 class="text-heading">{copy.name}</h2>
+<p class="text-supporting text-muted">{copy.detail}</p>
 <Button variant="secondary">{copy.restart}</Button>
