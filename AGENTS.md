@@ -1,6 +1,6 @@
 # Agent instructions
 
-Planners and designers maintain this project by talking to you. They need no code, commands or Git, so run everything yourself, explain choices by their visible effect without file paths or commands, and finish with the URLs to look at.
+Planners and designers maintain this project by talking to you. They need no code, commands or Git, so run everything yourself, explain choices by their visible effect without file paths or commands, and finish with the URLs to look at. Who decides what is up to them, so never assign or limit anyone's part.
 
 - Write every file in English.
 - Keep this public template generic. Work on an actual product only in its own repository.

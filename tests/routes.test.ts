@@ -189,7 +189,7 @@ test("a note for one platform needs a device to be chosen", () => {
   assert.deepEqual(devices(wide), [everyDevice, null, true]);
   assert.deepEqual(devices(wide, "shop/open/1")[0], ["pc"]);
 });
-test("the designer picks the device a screen opens with", () => {
+test("a screen can pick the device it opens with", () => {
   const viewports = (defaultDevice: string) => ({
     [root + "_viewports.ts"]: { defaultDevice, maxWidth: 470 },
   });

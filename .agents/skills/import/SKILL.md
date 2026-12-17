@@ -41,7 +41,7 @@ Write down these five before you change anything. Keep measured values apart fro
 - **A value within 1 px, or a color nobody can tell apart:** use the registered one. Register any other repeated value in `base.css` with its purpose. Ask about a value that appears only once.
 - **A placeholder in the template,** such as "Enter a title": leave it out. It is not a plan.
 
-Wording, cases and behavior belong to the planner. When they differ from `_spec.ts`, show both and ask which is right. Add what does not exist yet. Turn unclear or undecided points into `questions`. Keep the numbers of notes, and never give an existing number a new meaning.
+Never settle wording, cases or behavior yourself. When they differ from `_spec.ts`, show both and ask which is right. Add what does not exist yet. Turn unclear or undecided points into `questions`. Keep the numbers of notes, and never give an existing number a new meaning.
 
 Import only what was asked for. A request for components adds no screens.
 

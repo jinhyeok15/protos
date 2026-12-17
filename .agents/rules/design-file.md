@@ -1,6 +1,6 @@
 # What does the design file look like?
 
-The design file is the screen specification that planners and designers read. It has a page of sheets, named Wireframe, and a page of components, named Component. Follow the layout of the file or template the user gives. Use the measurements below when there is none, or when it leaves something open. All values are in pixels.
+The design file is the screen specification that people read. It has a page of sheets, named Wireframe, and a page of components, named Component. Follow the layout of the file or template the user gives. Use the measurements below when there is none, or when it leaves something open. All values are in pixels.
 
 ## Where does each piece of information go?
 

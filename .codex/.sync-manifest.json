@@ -1,5 +1,3 @@
 {
-  ".codex/agents/author.toml": "ba8782281dfd13458d179d7a53ef5c2c94edbc5a3d9e2a41e573f7fd960f13ee",
-  ".codex/agents/planner.toml": "52564cbdbdc15830f1855523b3a21b1d51569bc4351fc1c230cfc302fad9425c",
   ".codex/agents/reviewer.toml": "4dfc120a9949e9930940d6afe444817c21e287483043ddee8953e81329f15904"
 }

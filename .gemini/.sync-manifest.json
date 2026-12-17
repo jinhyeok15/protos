@@ -1,6 +1,4 @@
 {
   ".gemini/settings.json": "e3f95c609ca7d6586b2b07a1da9273bfa9e7ce81b37ec072bc017d6630739060",
-  ".gemini/agents/author.md": "4ef630d2cd4436b2e22aa557141630661d43dc4bae6cd4dbce823f4da68829c9",
-  ".gemini/agents/planner.md": "c85aad6eed83232a69e64da0cdf25f09f2d5cb0683d35c77e86cf453c0a2be86",
   ".gemini/agents/reviewer.md": "4b3d3f6f7a7f89cc8ab5ab5533bda2eb783ae82101278c104f7b7681d4215a92"
 }
