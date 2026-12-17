@@ -1,5 +1,5 @@
 import plugin from "tailwindcss/plugin";
-import { platforms } from "./viewports.ts";
+import platforms from "../../platforms.ts";
 
 // Lets drawings branch on every registered platform, such as ios:flex.
 // The viewer names the chosen platform on the area that holds the drawing.

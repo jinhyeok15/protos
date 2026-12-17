@@ -40,7 +40,7 @@ Work goes through these steps. Always explain the first three and the last one, 
 
 They can also give you a picture or a link to a design instead of describing it, and ask you to put what is here into their design file. A link needs a connection between you and that design tool. Without one, a picture works for bringing a design in, but nothing can be written into their file.
 
-The planner decides cases, wording and behavior. The designer decides appearance, components and devices. One person may do both.
+The planner decides cases, wording and behavior. The designer decides appearance and components. They decide platforms and devices together. One person may do both.
 
 ## How to answer
 

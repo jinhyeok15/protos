@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
 import css from "./base.css?raw";
 import viewports from "./viewports.ts";
-import { describeViewport, deviceDetail, readSizes } from "../../lib/viewport.ts";
+import platforms from "../../platforms.ts";
+import {
+  describeViewport,
+  deviceDetail,
+  devicesOf,
+  readSizes,
+} from "../../lib/viewport.ts";
 
 const tokens = [
   ...css.matchAll(/(--[\w-]+): ([^;]+); \/\* (\w+): (.+?) \*\//g),
@@ -82,7 +88,7 @@ export const ScreenSizes: StoryObj = {
       "display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:0";
     for (const [term, value] of [
       ...describeViewport(viewports, readSizes(css)),
-      ["Devices", Object.values(viewports.devices).map(deviceDetail).join(" · ")],
+      ["Devices", Object.values(devicesOf(platforms)).map(deviceDetail).join(" · ")],
     ] as [string, string][]) {
       const dt = document.createElement("dt");
       dt.textContent = term;

@@ -1,6 +1,6 @@
 ---
 import "../design/foundations/base.css";
-import { platforms as names } from "../design/foundations/viewports.ts";
+import registered from "../platforms.ts";
 import { catalog, sizes } from "./catalog.ts";
 import {
   describeViewport,
@@ -19,13 +19,13 @@ const { title = page && `${page.spec.name}: ${page.definition.name}` } =
   Astro.props;
 const { annotations = [] } = page?.definition ?? {};
 const { platforms = [], sizes: classes } = page?.definition ?? {};
-const everywhere = platforms.length === Object.keys(names).length;
-const available = [!everywhere && platforms.map((x) => names[x]), classes]
+const everywhere = platforms.length === Object.keys(registered).length;
+const available = [!everywhere && platforms.map((x) => registered[x].name), classes]
   .map((list) => list && list.join(", "))
   .filter(Boolean)
   .join(" · ");
 const limited = page && !page.fitWindow;
-const initial = page?.viewport.devices[page.viewport.defaultDevice ?? ""];
+const initial = page?.devices[page.viewport.defaultDevice ?? ""];
 const screens = Map.groupBy(
   catalog.filter((item) => !item.annotation),
   (item) => item.spec,
@@ -117,7 +117,7 @@ const nameOf = (target: string) => {
                   data-screen={page.screen}
                 >
                   {!limited && <option value="">Fit window</option>}
-                  {Object.entries(page.viewport.devices).map(
+                  {Object.entries(page.devices).map(
                     ([key, device]) => (
                       <option
                         value={key}

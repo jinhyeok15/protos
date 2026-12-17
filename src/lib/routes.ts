@@ -1,4 +1,12 @@
-import type { Conditions, Flow, Page, Size, Spec, Viewport } from "./types.ts";
+import type {
+  Conditions,
+  Devices,
+  Flow,
+  Page,
+  Size,
+  Spec,
+  Viewport,
+} from "./types.ts";
 import { sizeOf } from "./viewport.ts";
 
 const segment = /^[a-z0-9][a-z0-9_-]*$/;
@@ -16,7 +24,7 @@ export const drawingsOf = (path: string) => [
   `/src/pages/${path}/index.astro`,
 ];
 
-// Joins everything the planner defines for one case.
+// Joins everything that is defined for one case.
 export function define(spec: Spec, name: string): Page["definition"] {
   const definition = spec.cases[name]!;
   return {
@@ -34,6 +42,7 @@ export interface Sources {
   drawings?: string[];
   viewports?: Files<Partial<Viewport>>;
   flows?: Files<Flow>;
+  devices: Devices;
   defaults: Viewport;
   sizes: Record<Size, number>;
 }
@@ -44,6 +53,7 @@ export function routes({
   drawings = [],
   viewports = {},
   flows = {},
+  devices: registered,
   defaults,
   sizes,
 }: Sources): Page[] {
@@ -63,7 +73,7 @@ export function routes({
   // Keeps the devices on which the content appears and picks the one to open with.
   const limit = (viewport: Viewport, conditions: Conditions[], place: string) => {
     const devices = Object.fromEntries(
-      Object.entries(viewport.devices).filter(([, { platform, width }]) =>
+      Object.entries(registered).filter(([, { platform, width }]) =>
         conditions.every(
           (x) =>
             (x.platforms?.includes(platform) ?? true) &&
@@ -74,9 +84,9 @@ export function routes({
     const names = Object.keys(devices);
     if (!names.length) throw Error("No device can show " + place);
     // A window can have any size, so it needs devices of every size to remain.
-    const classes = (x: Viewport["devices"]) =>
+    const classes = (x: Devices) =>
       new Set(Object.values(x).map(({ width }) => sizeOf(width, sizes))).size;
-    const all = classes(devices) === classes(viewport.devices);
+    const all = classes(devices) === classes(registered);
     const { defaultDevice } = viewport;
     const opens = defaultDevice !== null && defaultDevice in devices;
     return { all, devices, defaultDevice: opens ? defaultDevice : null };
@@ -93,7 +103,7 @@ export function routes({
       ...defaults,
       ...viewports[`/src/pages/${screen}/_viewports.ts`],
     };
-    if (viewport.defaultDevice && !(viewport.defaultDevice in viewport.devices))
+    if (viewport.defaultDevice && !(viewport.defaultDevice in registered))
       throw Error(`Unknown device "${viewport.defaultDevice}" for ${screen}`);
     for (const name of Object.keys(spec.cases)) {
       const place = `"${name}" in ${file}`;
@@ -118,18 +128,15 @@ export function routes({
         drawn: files.length > 0,
       };
       const page = (path: string, conditions: Conditions[], free: boolean) => {
-        const { all, ...rest } = limit(viewport, conditions, place);
+        const { all, devices, defaultDevice } = limit(viewport, conditions, place);
         const fitWindow = free && all;
-        const first = fitWindow ? null : Object.keys(rest.devices)[0]!;
+        const first = fitWindow ? null : Object.keys(devices)[0]!;
         return {
           ...common,
           path,
           fitWindow,
-          viewport: {
-            ...viewport,
-            ...rest,
-            defaultDevice: rest.defaultDevice ?? first,
-          },
+          devices,
+          viewport: { ...viewport, defaultDevice: defaultDevice ?? first },
         } satisfies Page;
       };
       add(page(base, [definition], !annotations.some((x) => x.platforms)));

@@ -15,7 +15,7 @@ Read this table from left to right for an export and from right to left for an i
 | `_spec.ts` `code` | Page code |
 | `_spec.ts` `name` and the case `name` | Page name, as `Place search: When nothing matches` |
 | `_spec.ts` `breadcrumb` | Page path, joined with ` > ` |
-| `platforms` of the case, or the platform drawn | Users, by the name in `viewports.ts`, such as `iOS` |
+| `platforms` of the case, or the platform drawn | Users, by the name in `src/platforms.ts`, such as `iOS` |
 | The case `description` | The first lines of the Description panel, without a number |
 | `annotations[].no` | The number in the panel and on the red badge |
 | `annotations[].title` | The line that starts with ■ |
@@ -55,7 +55,7 @@ Order the sheets as cover, history, workflows and then screens by code. Put one 
 
 **Description panel** has a title row of 36 with centered bold text. Each row below has a number cell 45 wide with a bold #ff0000 number in its center, and a text cell 371 wide with padding 12 and 10. The text is `■ title`, then `▣ Description`, then one line for each entry. The row grows with its text. The **Check panel** is the same with #0500ff numbers and one row for each question.
 
-**Drawing area.** Put the screen in a frame with a 1 px black outline. Lay a PC screen out at 1304 wide instead of shrinking a wider one, so that components keep their real size. Draw a phone or tablet at its own width from `viewports.ts`. When a case differs between iOS and Android, put both side by side, each with its name above it. A dialog stays inside the frame, above the screen.
+**Drawing area.** Put the screen in a frame with a 1 px black outline. Lay a PC screen out at 1304 wide instead of shrinking a wider one, so that components keep their real size. Draw a phone or tablet at its own width from `src/platforms.ts`. When a case differs between iOS and Android, put both side by side, each with its name above it. A dialog stays inside the frame, above the screen.
 
 **Number badges** are 35 × 34: a #ff0000 circle at 75% with a small tail and a centered bold white number. Put the badge so that the tail touches the top left corner of the part it describes. Mirror it to the top right corner when there is no room or another badge is there. Badges lie above the drawing, never inside its frames, and have the same numbers as the panel. A blue #0500ff badge marks a part that a question is about.
 

@@ -1,8 +1,9 @@
 import defaults from "../design/foundations/viewports.ts";
 import css from "../design/foundations/base.css?raw";
+import platforms from "../platforms.ts";
 import type { Flow, Spec, Viewport } from "./types.ts";
 import { routes } from "./routes.ts";
-import { readSizes } from "./viewport.ts";
+import { devicesOf, readSizes } from "./viewport.ts";
 
 export const sizes = readSizes(css);
 // Vite reads the glob options at build time, so each call needs its own literal.
@@ -28,6 +29,7 @@ export const catalog = routes({
     eager: true,
     import: "default",
   }),
+  devices: devicesOf(platforms),
   defaults,
   sizes,
 });

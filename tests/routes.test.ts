@@ -4,7 +4,6 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
 import release from "../feature.ts";
-import registered, { platforms } from "../src/design/foundations/viewports.ts";
 import { copyOf } from "../src/lib/copy.ts";
 import { ratio } from "../src/lib/ratio.ts";
 import { isPath, routes } from "../src/lib/routes.ts";
@@ -17,7 +16,8 @@ import type {
   Spec,
   Viewport,
 } from "../src/lib/types.ts";
-import { readSizes, sizeOf } from "../src/lib/viewport.ts";
+import { devicesOf, readSizes, sizeOf } from "../src/lib/viewport.ts";
+import platforms from "../src/platforms.ts";
 
 // Drawings and design values. The viewer's own pages follow other rules.
 const drawn = (extensions: string) =>
@@ -36,13 +36,13 @@ const device = (platform: string, width: number) => ({
 const defaults: Viewport = {
   minWidth: 320,
   maxWidth: null,
-  devices: {
-    iphone: device("ios", 390),
-    ipad: device("ios", 820),
-    android: device("android", 360),
-    pc: device("pc", 1440),
-  },
   defaultDevice: null,
+};
+const registered = {
+  iphone: device("ios", 390),
+  ipad: device("ios", 820),
+  android: device("android", 360),
+  pc: device("pc", 1440),
 };
 const root = "/src/pages/shop/";
 const open: Case = {
@@ -61,6 +61,7 @@ const spec = {
 const base: Sources = {
   specs: { [root + "_spec.ts"]: spec },
   drawings: [root + "index.astro", root + "open.astro"],
+  devices: registered,
   defaults,
   sizes: { compact: 0, medium: 600, expanded: 840 },
 };
@@ -79,10 +80,10 @@ const note: Annotation = {
 const at = (input: Sources, path: string) =>
   routes(input).find((x) => x.path === path)!;
 const devices = (input: Sources, path = "shop/open") => {
-  const { viewport, fitWindow } = at(input, path);
-  return [Object.keys(viewport.devices), viewport.defaultDevice, fitWindow];
+  const { devices, viewport, fitWindow } = at(input, path);
+  return [Object.keys(devices), viewport.defaultDevice, fitWindow];
 };
-const everyDevice = Object.keys(defaults.devices);
+const everyDevice = Object.keys(registered);
 
 test("definitions decide the pages and share the wording of their screen", () => {
   assert.deepEqual(routes(base).map((x) => x.path), ["shop", "shop/open"]);
@@ -163,17 +164,22 @@ test("platforms and sizes limit the devices independently", () => {
   );
 });
 test("a new platform reaches only the screens that list it", () => {
-  const devices = { ...defaults.devices, terminal: device("tui", 672) };
-  const added = { ...base, defaults: { ...defaults, devices } };
+  const added = {
+    ...base,
+    devices: { ...registered, terminal: device("tui", 672) },
+  };
   assert.deepEqual(routes(added), routes(base));
   const { specs } = withSpec({ platforms: on("tui") });
   const listed = { ...added, specs };
-  assert.deepEqual(Object.keys(at(listed, "shop").viewport.devices), ["terminal"]);
+  assert.deepEqual(devices(listed)[0], ["terminal"]);
 });
-test("every registered platform has a device", () => {
-  const used = Object.values(registered.devices).map((x) => x.platform);
-  for (const name of Object.keys(platforms))
-    assert.ok(used.some((x) => x === name), `Add a device for ${name} to viewports.ts`);
+test("every platform has devices of its own", () => {
+  assert.ok(Object.keys(devicesOf(platforms)).length);
+  const phone = { name: "Phone", width: 390, height: 844 };
+  const one = { name: "One", devices: { phone } };
+  assert.equal(devicesOf({ one }).phone?.platform, "one");
+  assert.throws(() => devicesOf({ one, two: one }), /Repeated device/);
+  assert.throws(() => devicesOf({ one: { ...one, devices: {} } }), /Add a device/);
 });
 test("a note for one platform needs a device to be chosen", () => {
   const ios = withCase({ annotations: [{ ...note, platforms: on("ios") }] });

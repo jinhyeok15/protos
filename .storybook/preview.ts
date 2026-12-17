@@ -1,9 +1,10 @@
 import type { Preview } from "@storybook/html-vite";
 import "../src/design/foundations/base.css";
-import viewports from "../src/design/foundations/viewports.ts";
+import { devicesOf } from "../src/lib/viewport.ts";
+import platforms from "../src/platforms.ts";
 
 const options = Object.fromEntries(
-  Object.entries(viewports.devices).map(([key, { name, width, height }]) => [
+  Object.entries(devicesOf(platforms)).map(([key, { name, width, height }]) => [
     key,
     { name, styles: { width: width + "px", height: height + "px" } },
   ]),

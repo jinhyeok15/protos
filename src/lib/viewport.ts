@@ -1,4 +1,25 @@
-import type { Device, Size, Viewport } from "./types.ts";
+import type {
+  Device,
+  Devices,
+  Platform,
+  PlatformInfo,
+  Size,
+  Viewport,
+} from "./types.ts";
+
+/** Lists the devices of every platform. */
+export function devicesOf(platforms: Record<string, PlatformInfo>): Devices {
+  const devices: Devices = {};
+  for (const [platform, info] of Object.entries(platforms)) {
+    const own = Object.entries(info.devices);
+    if (!own.length) throw Error(`Add a device for ${info.name} in platforms.ts`);
+    for (const [key, device] of own) {
+      if (key in devices) throw Error(`Repeated device "${key}" in platforms.ts`);
+      devices[key] = { ...device, platform: platform as Platform };
+    }
+  }
+  return devices;
+}
 
 export const sizeNames: Size[] = ["compact", "medium", "expanded"];
 

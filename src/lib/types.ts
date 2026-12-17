@@ -1,8 +1,8 @@
-import type { platforms } from "../design/foundations/viewports.ts";
+import type platforms from "../platforms.ts";
 
 export type Copy = Record<string, string>;
 
-// Registered in viewports.ts. Drawings branch on them with variants such as ios:.
+// Registered in platforms.ts. Drawings branch on them with variants such as ios:.
 export type Platform = keyof typeof platforms;
 // Width classes. base.css sets where each one starts, and drawings use @medium: and @expanded:.
 export type Size = "compact" | "medium" | "expanded";
@@ -35,7 +35,7 @@ export interface Case extends Conditions {
   annotations?: Annotation[];
 }
 
-// What the planner defines for one screen.
+// What one screen contains and how it behaves.
 export interface Spec extends Conditions {
   /** A unique screen code, such as PLC-001. Never changes. */
   code: string;
@@ -104,18 +104,25 @@ export interface Release {
 
 export interface Device {
   name: string;
-  platform: Platform;
+  /** In CSS pixels. */
   width: number;
   height: number;
   safeArea?: Partial<Record<"top" | "right" | "bottom" | "left", number>>;
 }
 
-// Screen sizes set by the designer, in CSS pixels.
+export interface PlatformInfo {
+  name: string;
+  /** Each key is unique across every platform. */
+  devices: Record<string, Device>;
+}
+
+export type Devices = Record<string, Device & { platform: Platform }>;
+
+// How a screen uses the space of a device, in CSS pixels.
 export interface Viewport {
   minWidth: number;
   /** Widest the content grows. null fills the screen. */
   maxWidth: number | null;
-  devices: Record<string, Device>;
   /** The device a screen opens with. null fits the window. */
   defaultDevice: string | null;
 }
@@ -131,6 +138,8 @@ export interface Page {
   /** The highlighted note of a numbered page. */
   annotation?: Annotation;
   viewport: Viewport;
+  /** The devices that show the page. */
+  devices: Devices;
   /** Offers the window itself as a size. False when the content depends on the device. */
   fitWindow: boolean;
   /** Whether a drawing exists for the case. */

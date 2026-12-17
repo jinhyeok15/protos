@@ -5,7 +5,7 @@
 @source "..";
 @source "../../pages";
 
-/* Adds a variant for each platform registered in viewports.ts. */
+/* Adds a variant for each platform registered in platforms.ts. */
 @plugin "./tailwind.ts";
 
 /* Lets visitors operate an element, and everything inside it, in a drawing. */
