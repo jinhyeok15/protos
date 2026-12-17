@@ -17,7 +17,8 @@
     "typecheck": "astro check",
     "check": "pnpm agents:check && pnpm typecheck && node --test tests/*.test.ts && pnpm build && node scripts/check-targets.ts && pnpm build:storybook",
     "new-page": "node scripts/new-page.ts",
-    "tasks": "node scripts/tasks.ts"
+    "tasks": "node scripts/tasks.ts",
+    "changes": "node scripts/changes.ts"
   },
   "dependencies": {
     "astro": "7.5.1",
