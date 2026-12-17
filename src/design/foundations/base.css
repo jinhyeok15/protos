@@ -98,7 +98,8 @@
   /* Drawings are only for looking at, so the viewer blocks every element with a
      behavior of its own. Pointer events cover the mouse and touch in every
      browser, and interactivity also covers the keyboard where it is supported.
-     Each element is blocked by itself because a blocked parent cannot be undone. */
+     Each element is blocked by itself because a blocked parent cannot be undone.
+     Nothing here stops autofocus or autoplay, so drawings must not use them. */
   .stage
     :where(
       a,

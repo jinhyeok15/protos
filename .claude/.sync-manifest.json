@@ -2,5 +2,11 @@
   "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
   ".claude/agents/author.md": "4ef630d2cd4436b2e22aa557141630661d43dc4bae6cd4dbce823f4da68829c9",
   ".claude/agents/planner.md": "c85aad6eed83232a69e64da0cdf25f09f2d5cb0683d35c77e86cf453c0a2be86",
-  ".claude/agents/reviewer.md": "4b3d3f6f7a7f89cc8ab5ab5533bda2eb783ae82101278c104f7b7681d4215a92"
+  ".claude/agents/reviewer.md": "4b3d3f6f7a7f89cc8ab5ab5533bda2eb783ae82101278c104f7b7681d4215a92",
+  ".claude/skills/export/SKILL.md": "471b3faecc847b44b8c752145e59d0d251a9d7f94ef0479febdc5f944f430f17",
+  ".claude/skills/how-to-use/SKILL.md": "d60562228b9282c9634c059674384f55bdbdb4f46060c99356570cc367bc4abc",
+  ".claude/skills/import/SKILL.md": "7cc00cc2c032d7273104a78af6b382adb8897e0274cc0a394dfdda4048fd37b5",
+  ".claude/skills/release/SKILL.md": "b537919500383d2b333f4753ba6bf87896dce66381218fcea19f1a765303b6dd",
+  ".claude/skills/start/SKILL.md": "8bacfbb35d9001bd51e4942b219f6d8e661277f49f54313ab45703eebf660a2e",
+  ".claude/skills/switch/SKILL.md": "ef7213cc3409eda8558e3642a6cbf4b99130859ab1d28e7a13c88a5c6ca0f4a0"
 }

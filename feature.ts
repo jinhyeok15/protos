@@ -4,6 +4,7 @@ import type { Release } from "./src/lib/types.ts";
 export default {
   version: "1.0.0",
   feature: {
+    code: "TASK-000",
     name: "place-search",
     title: "Place search and detail",
     description:

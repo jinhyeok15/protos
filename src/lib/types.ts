@@ -35,7 +35,7 @@ export interface Case extends Conditions {
 
 // What the planner defines for one screen.
 export interface Spec extends Conditions {
-  /** A unique screen code, such as PLC-001. */
+  /** A unique screen code, such as PLC-001. Never changes. */
   code: string;
   name: string;
   /** Where the screen sits in the menu, ending with the screen itself. */
@@ -86,7 +86,9 @@ export interface Flow {
 export interface Release {
   version: `${number}.${number}.${number}`;
   feature: {
-    /** The branch is feature/<name>. */
+    /** The task code, such as TASK-001. Never changes. */
+    code: string;
+    /** A short name in lower case. The branch is feature/<code>-<name>. */
     name: string;
     title: string;
     /** What changes and why. */

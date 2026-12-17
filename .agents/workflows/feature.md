@@ -1,18 +1,32 @@
-# How does a feature become a release?
+# How does a task become a release?
 
-One feature is planned on one branch. Several features make up one version, and each version becomes one release.
+Planners and designers speak of versions, tasks, saving and the final release. They do not know GitHub. Do the work below for them and answer in their words.
 
-1. Create `feature/<name>` from `main`. Replace the content of `feature.ts` with this feature and the version it belongs to. List undecided points in `questions`.
-2. Describe the screens in `src/pages/<screen>/_spec.ts` and draw them beside it. Lasting rules belong there, because the next feature replaces `feature.ts`.
-3. Run `pnpm check`, then give the planner and the designer the URLs to look at.
-4. Merge into `main` with one merge commit per feature, and only features of the next version. `feature.ts` always conflicts here. Keep the version of the branch being merged.
-5. Tag `v<version>` on `main` and create its release once every feature of the version is merged. List the `feature.ts` of each merge since the previous tag.
+| They say | It means |
+| --- | --- |
+| Version | The GitHub release `v<version>` that the task goes into |
+| Task | One branch `feature/<code>-<name>` from `main`, described in `feature.ts` |
+| Saved | One commit for one request, pushed at once |
+| Move to another task | Save, then open the other branch |
+| Final release | Every task of the version merged into `main`, a tag and a GitHub release |
+| Download | The zip file that GitHub adds to the release |
 
-Planners and designers do not need to know Git or GitHub. Do this work for them and ask about conflicting decisions in plain words. Ask before merging, tagging or publishing.
+`pnpm tasks` lists the tasks in progress, the open one, what is not saved and the next free code. Run `git fetch --prune --tags` first.
+
+## Rules
+
+- **Version:** three numbers. Read `1.1` as `1.1.0`. A released version is closed, so ask for the next one.
+- **Task code:** use the one the user gives. Otherwise take the next free code. Tell them and never change it.
+- **`feature.ts`:** it describes only this task. Lasting rules belong in `_spec.ts`, because the next task replaces this file. List undecided points in `questions`.
+- **Saving:** one request makes one commit, however many files it changed. Write the message as `<code> <what changed>`. A request that only asks something makes none.
+- **When saving online fails:** keep the commit, say that the work is on this computer but not online yet, and say what is needed, such as signing in. Push it together with the next request. When no online storage is connected, say so once.
+- Never force a push, rewrite what is already online or change `main` outside a release.
+
+Skills do the rest: start opens a task, switch shows and changes the open task, release publishes a version.
 
 ## How does a product's agent read the plan?
 
-- **One feature:** read `feature.ts` on its branch for the reason, then compare the branch with `main`. Changes in `_spec.ts` are changes in behavior and wording. Changes in `.astro` files are changes in the drawing.
-- **One release:** read each merge commit between two version tags in the same way.
+- **One task:** read `feature.ts` on its branch for the reason, then compare the branch with `main`. Changes in `_spec.ts` are changes in behavior and wording. Changes in `.astro` files are changes in the drawing.
+- **One release:** compare its tag with the last version that the product has. `git log --first-parent` lists its tasks, one merge commit each.
 
 Open a numbered note at `/<screen>/<case>/<no>`. Add `?device=<key>` to choose a device and `&full-screen` to see only the drawing. Never guess an answer to `questions`.
