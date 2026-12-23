@@ -16,7 +16,7 @@ Find the version. When they did not name it, use the version of the open task an
 Stop and ask before anything is merged when one of these is true:
 
 - It is a final version and does not meet every condition for one in the version rules. Go through them one by one, also in the screens that this version did not change. Name what is missing, and offer to finish it or to release the next development version instead. Never release it as final anyway.
-- It is a development version and one of its cases has no drawing. Undecided questions do not stop it; list them in the notes.
+- It is a development version and one of its cases has no screen. Undecided questions do not stop it; list them in the notes.
 - The number does not fit what changed since the last final version.
 - The version is already released, or is lower than the last release. Only an urgent fix of the public version may be lower than a development version.
 - No task belongs to the version.

@@ -30,7 +30,7 @@ Then tell the user what will be added, changed and removed, and where. Write onl
 Save a version of the file first when the tool can, and again when the export is done, named after the task code and title, such as `TASK-001 Place search`.
 
 1. **Foundations:** variables and text styles from `base.css`, only the ones in use.
-2. **Components:** every component that the chosen screens use, with all options, on the Component page. Compare each with the component catalog before going on.
+2. **Components:** every component that the chosen screens use, with all options, on the Component page. Compare each with the design system before going on.
 3. **Screen parts**, built from those components.
 4. **Sheet parts:** page information, panels, badges and flow symbols.
 5. **Screens:** for each case and platform, one vertical auto layout frame, put together in the order of its `.astro` file from instances, with wording from `copy`.
@@ -52,7 +52,7 @@ Find sheets and components by their names and change them in place, so that link
 
 - Each component has the same size, padding, gap, corner and text as here, within 1 px. The text property and every option work.
 - Each screen looks like the viewer at the same width with `?device=<key>&full-screen`. Compare the two pictures.
-- Every shared element in a screen is an instance, and no frame in a drawing is placed by coordinates except layers above the content.
+- Every shared element in a screen is an instance, and no frame in a screen is placed by coordinates except layers above the content.
 - Widen one screen by 100 px and put it back. Its content must follow.
 - Every number in a panel has one badge at the right part. No text is cut off and nothing overlaps.
 - Every screen, case, note and question in scope is there once.

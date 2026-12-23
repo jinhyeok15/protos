@@ -78,7 +78,7 @@ const nameOf = (target: string) => {
     <div class="shell">
       <div class="menu">
         <div class="clip" id="menu">
-          <nav aria-label="Cases">
+          <nav aria-label="Side menu">
             <a class="home" href="/">protos</a>
             {[...screens].map(([spec, items]) => (
               <details open>
@@ -89,7 +89,7 @@ const nameOf = (target: string) => {
                     aria-current={path === current ? "page" : undefined}
                   >
                     {definition.name}
-                    {!drawn && <small>Design needed</small>}
+                    {!drawn && <small>Screen needed</small>}
                   </a>
                 ))}
               </details>
@@ -173,12 +173,12 @@ const nameOf = (target: string) => {
                 </div>
               </div>
               <div class="clip" id="spec">
-                <section aria-label="Specification">
+                <section aria-label="Description panel">
                   <h2>
                     {page.definition.name}
-                    {!page.drawn && <small>Design needed</small>}
+                    {!page.drawn && <small>Screen needed</small>}
                   </h2>
-                  <dl aria-label="Screen description">
+                  <dl aria-label="Case description">
                     <dt>Screen</dt>
                     <dd>
                       {page.spec.code} · {page.spec.breadcrumb.join(" > ")}
@@ -189,7 +189,7 @@ const nameOf = (target: string) => {
                     {available && <dd>{available} only</dd>}
                   </dl>
                   {annotations.length > 0 && (
-                    <ol aria-label="Numbered notes">
+                    <ol aria-label="Notes">
                       {annotations.map(
                         ({ no, title, description, to, platforms, sizes }) => (
                           <li
@@ -235,7 +235,7 @@ const nameOf = (target: string) => {
                 class="handle"
                 data-drawer="spec"
                 aria-controls="spec"
-                aria-label="Specification"
+                aria-label="Description panel"
               >
                 <i></i>
               </button>

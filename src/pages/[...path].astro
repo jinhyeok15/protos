@@ -23,8 +23,8 @@ const { definition } = catalog.find((page) => page.path === base)!;
 {Drawing ? <Drawing /> : (
   <Shell>
     <div class="needed">
-      <strong>Design needed</strong>
-      <p>This case is defined but not drawn yet. It will show this wording.</p>
+      <strong>Screen needed</strong>
+      <p>This case has no screen yet. It will show this wording.</p>
       <ul>
         {Object.values(definition.copy).map((text) => <li>{text}</li>)}
       </ul>

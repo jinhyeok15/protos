@@ -5,7 +5,7 @@ description: Bring a design or a plan from outside into this project. Use when s
 
 # Import a design or a plan
 
-The result is the same as if the user had described everything in words: components, drawings, cases and notes in protos. Read the [screen rules](../../../.agents/rules/screens.md), [how components match](../../../.agents/rules/design-components.md) and [the design file](../../../.agents/rules/design-file.md) first.
+The result is the same as if the user had described everything in words: components, screens, cases and notes in protos. Read the [screen rules](../../../.agents/rules/screens.md), [how components match](../../../.agents/rules/design-components.md) and [the design file](../../../.agents/rules/design-file.md) first.
 
 ## 1. Find the best way to read it
 
@@ -29,7 +29,7 @@ Write down these five before you change anything. Keep measured values apart fro
 | Wording | Every visible text |
 | Notes | Numbers, titles, descriptions, and the part each number points at |
 
-**In a picture**, find the scale first. A phone screen is usually 360 to 430 wide and drawings are often exported at two or three times that size, so use a known width, or ask. Then measure from edges: the distance between equal elements is a gap, and the distance from a container's edge to its content is padding. Expect steps of 4. A picture shows one state only, so do not invent the others.
+**In a picture**, find the scale first. A phone screen is usually 360 to 430 wide and pictures are often exported at two or three times that size, so use a known width, or ask. Then measure from edges: the distance between equal elements is a gap, and the distance from a container's edge to its content is padding. Expect steps of 4. A picture shows one state only, so do not invent the others.
 
 **In a structure**, trust auto layout, variables and component names. When layers are only placed by coordinates, work out direction, gap and padding from the distances and rebuild it as rows and columns.
 
@@ -47,7 +47,7 @@ Import only what was asked for. A request for components adds no screens.
 
 ## 4. Build and compare
 
-1. Foundations, then components with stories, then drawings.
+1. Foundations, then components with stories, then screens.
 2. Run `pnpm check`.
 3. Open the result at the same width as the original, with `?device=<key>&full-screen` for a screen. Compare the two pictures side by side: sizes, gaps, alignment, colors, text. Fix what differs and compare again.
 

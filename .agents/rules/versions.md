@@ -7,7 +7,7 @@ This is the only place that decides it. The form and the order of the numbers fo
 A plan that may still change while it is built is a development version, `1.0.0-dev.1`. A final version, `1.0.0`, may go to real users. It is final only when all of this is true:
 
 - No question has to be answered before this version or an earlier one. Each question in `feature.ts` names in `before` the final version that needs its answer.
-- Every case has a drawing and notes.
+- Every case has a screen and notes.
 - No text that users will read is a placeholder, such as "(to be decided)", or a draft that still waits for a review.
 - Every gap found while building the development versions is closed.
 

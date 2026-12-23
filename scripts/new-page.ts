@@ -1,4 +1,4 @@
-// Creates the definition of a screen. The viewer shows it as "Design needed".
+// Creates the definition of a screen. The viewer shows it as "Screen needed".
 // Usage: pnpm new-page library/search [code]
 import fs from "node:fs";
 import { isPath } from "../src/lib/routes.ts";

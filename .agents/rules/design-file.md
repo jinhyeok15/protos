@@ -23,8 +23,8 @@ Read this table from left to right for an export and from right to left for an i
 | `annotations[].to` | A last line, as `Leads to PLC-002 Place detail: When the place is open` |
 | `annotations[].platforms`, `sizes` | A line such as `iOS only`. Leave the note out where it does not apply. |
 | `annotations[].target` | The part that the badge points at |
-| `copy` | The text inside the drawing |
-| The `.astro` drawing of the case | The drawing area |
+| `copy` | The text inside the screen |
+| The screen of the case, from its `.astro` file | The screen area |
 | `src/flows/*.ts` | One workflow sheet for each flow |
 | `src/design/` and the part files | The Component page |
 
@@ -51,8 +51,8 @@ Page numbers count the whole document, as `12 / 49`, and the cover is page 1. Na
 | Part | Position | Size |
 | --- | --- | --- |
 | Page information | 20, 20 | 1465 × 71, two rows of 36 |
-| Drawing area, PC | 43, 107 | 1304 × up to 927 |
-| Drawing area, phone or tablet | 43, 108, the next one 40 px to the right | The device's width × up to 910 |
+| Screen area, PC | 43, 107 | 1304 × up to 927 |
+| Screen area, phone or tablet | 43, 108, the next one 40 px to the right | The device's width × up to 910 |
 | Description panel | 1484, 20 | 416 wide, as high as its content |
 | Check panel | Directly below the Description panel | 416 wide |
 
@@ -65,11 +65,11 @@ Page numbers count the whole document, as `12 / 49`, and the cover is page 1. Na
 
 **Description panel** has a title row of 36 with centered bold text. Each row below has a number cell 45 wide with a bold #ff0000 number in its center, and a text cell 371 wide with padding 12 and 10. The text is `■ title`, then `▣ Description`, then one line for each entry. The row grows with its text. The **Check panel** is the same with #0500ff numbers and one row for each question.
 
-**Drawing area.** Put the screen in a frame with a 1 px black outline. Lay a PC screen out at 1304 wide instead of shrinking a wider one, so that components keep their real size. Draw a phone or tablet at its own width from `src/platforms.ts`. When a case differs between iOS and Android, put both side by side, each with its name above it. A dialog stays inside the frame, above the screen.
+**Screen area.** Put the screen in a frame with a 1 px black outline. Lay a PC screen out at 1304 wide instead of shrinking a wider one, so that components keep their real size. Draw a phone or tablet at its own width from `src/platforms.ts`. When a case differs between iOS and Android, put both side by side, each with its name above it. A dialog stays inside the frame, above the screen.
 
-**Number badges** are 35 × 34: a #ff0000 circle at 75% with a small tail and a centered bold white number. Put the badge so that the tail touches the top left corner of the part it describes. Mirror it to the top right corner when there is no room or another badge is there. Badges lie above the drawing, never inside its frames, and have the same numbers as the panel. A blue #0500ff badge marks a part that a question is about.
+**Number badges** are 35 × 34: a #ff0000 circle at 75% with a small tail and a centered bold white number. Put the badge so that the tail touches the top left corner of the part it describes. Mirror it to the top right corner when there is no room or another badge is there. Badges lie above the screen, never inside its frames, and have the same numbers as the panel. A blue #0500ff badge marks a part that a question is about.
 
-**When it does not fit.** Show the next part of the drawing on another sheet with the page number raised by one, and write `▼ continued ▼` centered below the first part and above the next. Move only whole rows of the panel to the next sheet.
+**When it does not fit.** Show the next part of the screen on another sheet with the page number raised by one, and write `▼ continued ▼` centered below the first part and above the next. Move only whole rows of the panel to the next sheet.
 
 ### Workflow sheet
 
