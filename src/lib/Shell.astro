@@ -30,6 +30,9 @@ const screens = Map.groupBy(
   catalog.filter((item) => !item.annotation),
   (item) => item.spec,
 );
+// The menu opens a case at its first note, so that its part is in view at once.
+const opened = (path: string, notes: { no: string }[] = []) =>
+  "/" + [path, notes[0]?.no].filter(Boolean).join("/");
 // Names a screen by its planning terms. Addresses never appear as text.
 const nameOf = (target: string) => {
   const { spec, definition } = catalog.find(
@@ -54,6 +57,21 @@ const nameOf = (target: string) => {
         new URLSearchParams(location.search).has("full-screen")
       )
         document.documentElement.classList.add("screen-only");
+      // Every choice opens a new page, so a list has to remember its place.
+      function keepScroll(list, key) {
+        list.scrollTop = Number(sessionStorage.getItem(key));
+        // A link from elsewhere can open an item that is out of view.
+        const item = list.querySelector("[aria-current]");
+        if (item) {
+          const { top, bottom } = item.getBoundingClientRect();
+          const area = list.getBoundingClientRect();
+          if (top < area.top || bottom > area.bottom)
+            list.scrollTop += (top + bottom - area.top - area.bottom) / 2;
+        }
+        addEventListener("pagehide", () =>
+          sessionStorage.setItem(key, list.scrollTop),
+        );
+      }
     </script>
   </head>
   <body>
@@ -67,7 +85,7 @@ const nameOf = (target: string) => {
                 <summary>{spec.name}</summary>
                 {items.map(({ path, definition, drawn }) => (
                   <a
-                    href={"/" + path}
+                    href={opened(path, definition.annotations)}
                     aria-current={path === current ? "page" : undefined}
                   >
                     {definition.name}
@@ -77,6 +95,10 @@ const nameOf = (target: string) => {
               </details>
             ))}
           </nav>
+          {/* Runs before the first paint, so the menu stays where it was. */}
+          <script is:inline>
+            keepScroll(document.querySelector("nav"), "menu-scroll");
+          </script>
         </div>
         <button
           type="button"
@@ -203,6 +225,10 @@ const nameOf = (target: string) => {
                     </ol>
                   )}
                 </section>
+                {/* Each case keeps its own place, so another one starts at its top. */}
+                <script is:inline define:vars={{ key: "spec-scroll:" + current }}>
+                  keepScroll(document.querySelector("#spec section"), key);
+                </script>
               </div>
               <button
                 type="button"
@@ -273,13 +299,28 @@ const nameOf = (target: string) => {
       resize();
     });
     resize();
-    const widths = JSON.parse(stage.dataset.sizes!);
-    const named = document.querySelector(".current-size")!;
-    const notes = document.querySelectorAll<HTMLElement>("ol > li");
     const marker = document.querySelector<HTMLElement>(".marker");
     const target = stage.querySelector(
       `[data-target="${marker?.dataset.for}"]`,
     );
+    // A part that this size hides opens on the first device that shows it. This is
+    // not kept as a choice, so the next note returns to the chosen size.
+    const hidden = () => !target?.getBoundingClientRect().width;
+    if (target && hidden() && !url.searchParams.has("device")) {
+      const before = devices.value;
+      for (const option of devices.options) {
+        devices.value = option.value;
+        resize();
+        if (!hidden()) break;
+      }
+      if (hidden()) {
+        devices.value = before;
+        resize();
+      }
+    }
+    const widths = JSON.parse(stage.dataset.sizes!);
+    const named = document.querySelector(".current-size")!;
+    const notes = document.querySelectorAll<HTMLElement>("ol > li");
     const mark = () => {
       if (!marker || !target) return;
       const box = target.getBoundingClientRect();
