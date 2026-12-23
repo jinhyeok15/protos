@@ -11,7 +11,7 @@ Read this table from left to right for an export and from right to left for an i
 | `feature.ts` `version` | Version on every sheet and on the cover |
 | `feature.ts` `title`, `description` | Content of this feature's row in the history |
 | `feature.ts` `code` | Note in the same row |
-| `feature.ts` `questions` | The Check panel, in blue |
+| `feature.ts` `questions` | The Check panel, in blue, ending with `Before <version>` |
 | `_spec.ts` `code` | Page code |
 | `_spec.ts` `name` and the case `name` | Page name, as `Place search: When nothing matches` |
 | `_spec.ts` `breadcrumb` | Page path, joined with ` > ` |
@@ -34,7 +34,17 @@ A design file also shows facts that protos does not keep: the project's name and
 
 Every sheet is 1920 × 1080 and white, with a 1 px black border of 1880 × 1040 at 20, 20. Text is 14 px, bold in labels and regular in values. Labels have a #f1f1f1 background, values are white, and lines are 1 px black at 50%. Neighboring cells share one line.
 
-Order the sheets as cover, history, workflows and then screens by code. Put one screen's cases next to each other in one row, 200 px apart, and start the next screen on a new row. Name a sheet by its code, case, platform and page number, such as `PLC-001 submit/empty PC 1`. The name stays the same when the wording changes, so a later export finds the sheet again.
+The design file keeps only the latest plan. Earlier versions are not kept in it, because its screens are built from shared components that change with each version. A fixed copy of each release, such as a PDF of its sheets, is the record of that version and is kept outside the file.
+
+The Wireframe page reads as one document from top to bottom. Put its sheets in one column, 100 px apart, and keep nothing else between them:
+
+1. The cover sheet.
+2. The history sheet.
+3. The contents sheet: each workflow and each screen with its code and name, each case of a screen, and the page where it starts.
+4. The workflow sheets.
+5. For each screen by code, a chapter sheet with its code, name and cases, then its sheets: each case in the order of its `_spec.ts`, and inside a case each platform in the order of `src/platforms.ts`.
+
+Page numbers count the whole document, as `12 / 49`, and the cover is page 1. Name a sheet by its code, case, platform and its number within that case, such as `PLC-001 submit/empty PC 1`, not by its page. The name stays the same when the wording or the pages change, so a later export finds the sheet again.
 
 ### Screen sheet
 
@@ -91,6 +101,10 @@ Write one row for each released feature, the newest last, then one for the curre
 ### Cover sheet
 
 The background is the product's main color. It shows the project's name in bold 101 px, the subtitle in bold 58 px, the version, the date, the organization and the author.
+
+### Contents and chapter sheets
+
+White, with the same border as a screen sheet and the title in bold 40 px at 60, 60. The contents sheet lists each workflow and screen in bold 20 px and the cases of a screen under it in 16 px, with the page number on the right. A chapter sheet shows the screen's code and name in bold 58 px, then its cases with their pages.
 
 ## Component page
 

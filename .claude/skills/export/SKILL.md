@@ -27,7 +27,7 @@ Then tell the user what will be added, changed and removed, and where. Write onl
 
 ## 3. Build in this order
 
-Save a version of the file first when the tool can.
+Save a version of the file first when the tool can, and again when the export is done, named after the task code and title, such as `TASK-001 Place search`.
 
 1. **Foundations:** variables and text styles from `base.css`, only the ones in use.
 2. **Components:** every component that the chosen screens use, with all options, on the Component page. Compare each with the component catalog before going on.
