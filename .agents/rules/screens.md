@@ -15,6 +15,8 @@ Change only the area that the request belongs to. Ask when a drawing has no defi
 - Name a screen by what it is, such as "Place search", and a case by its situation, such as "When nothing matches".
 - Use the screen code you are given. Otherwise `pnpm new-page` continues the pattern of the same area, such as PLC-003 after PLC-002, or starts one from three letters. Say which code it got and never change it, because design files find their sheets by it.
 - Write notes about behavior and conditions, not appearance. Never renumber them.
+- Drawings do nothing, so a product learns behavior only from notes. Give every part that people act on, such as a button, a field, tabs or a menu, a note on what acting on it does with a pointer and with the keyboard, and the state it leaves behind. A shared component says this in its description, and a note can point to it.
+- Plan an exact detail, such as a time, a limit or a size, only when another value would make people understand or act differently, when several products must agree on it, or when it is a promise or a policy. Write what people notice, such as "about a second", and leave the exact value and its name in the code to the product. A promise or a policy, such as how long data is kept, gets its exact value. Say when a value belongs only to a demo, so that nobody reads it as the speed of the product.
 - List every platform that has the screen in `platforms` of its `_spec.ts`. In a case or a note, set `platforms` and `sizes` only where they make a difference.
 - Register a new platform in `src/platforms.ts` with at least one device. Ask which existing screens it needs, because they do not get it by themselves.
 
