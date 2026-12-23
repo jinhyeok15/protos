@@ -152,7 +152,7 @@ test("tasks bring their reason and what is undecided", () => {
       name: "rename",
       title: "Rename",
       description: "Clearer",
-      questions: ["Which icon?"],
+      questions: [{ text: "Which icon?", before: "1.0.0" as const }],
     },
   ];
   assert.match(

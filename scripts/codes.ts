@@ -13,6 +13,18 @@ export const git = (...args: string[]) => {
   }
 };
 
+const parts = (version: string) => version.replace(/^v/, "").split(/-dev\.|\./).map(Number);
+/** Orders versions by the version rules: 1.0.0-dev.2, 1.0.0-dev.10, 1.0.0, 1.0.1-dev.1. */
+export function compareVersions(a: string, b: string) {
+  const [left, right] = [parts(a), parts(b)];
+  for (let i = 0; i < 4; i++) {
+    // A final version comes after its development versions.
+    const difference = (left[i] ?? Infinity) - (right[i] ?? Infinity);
+    if (difference) return difference;
+  }
+  return 0;
+}
+
 const numbered = /^(.*?)(\d+)$/;
 const next = (prefix: string, codes: string[], digits = 3) => {
   const used = codes

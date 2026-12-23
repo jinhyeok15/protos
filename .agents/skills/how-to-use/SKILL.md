@@ -18,7 +18,7 @@ The reader has the project open with you and knows nothing about it yet. Give on
 
 | Step | What they do | What to tell them |
 | --- | --- | --- |
-| 1. Version | Say which version the work belongs to, such as 1.0.0 | Nothing can change before a version is given. |
+| 1. Version | Say what the work is, or which version it belongs to | You propose the number, and nothing changes before they agree. A number with -dev, such as 1.0.0-dev.1, may leave questions open. One without it, such as 1.0.0, is ready for real users. |
 | 2. Task | Say what the task is and why | Even one changed wording is a task. You give it a code, such as TASK-001, unless they have their own. |
 | 3. Changes | Ask for what should change, in their own words | Every request is saved on its own, so put everything that belongs together in one request, with the screen, the situation and the exact wording or look. A picture or a link to a design also works. |
 | 4. Look | Open the screens and check them | The side menu lists the screens and their situations, the right side explains them, and a number shows the part it describes. Give the link. Buttons in the drawings do nothing. |

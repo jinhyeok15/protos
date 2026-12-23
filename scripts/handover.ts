@@ -348,7 +348,7 @@ export function handover(input: Handover): Issue[] {
         "",
         ...tasks.flatMap(({ code, title, description, questions = [] }) => [
           `- **${code}** ${text(title)}: ${text(description)}`,
-          ...questions.map((question) => `  - Undecided: ${text(question)}`),
+          ...questions.map((question) => `  - Undecided: ${text(question.text)}`),
         ]),
       ])
     : "";

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
 import release from "../feature.ts";
+import { compareVersions } from "../scripts/codes.ts";
 import { copyOf } from "../src/lib/copy.ts";
 import { ratio } from "../src/lib/ratio.ts";
 import { isPath, routes } from "../src/lib/routes.ts";
@@ -13,6 +14,7 @@ import type {
   Case,
   Flow,
   Platform,
+  Release,
   Spec,
   Viewport,
 } from "../src/lib/types.ts";
@@ -226,10 +228,18 @@ test("removed wording shows its name in the drawing", () => {
   assert.equal(copy.gone, "[gone]");
 });
 test("the feature uses its branch name and a release version", () => {
-  assert.match(release.version, /^\d+\.\d+\.\d+$/);
+  assert.match(release.version, /^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}(-dev\.[1-9]\d*)?$/);
   assert.match(release.feature.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
   for (const text of [release.feature.title, release.feature.description])
     assert.ok(text.trim());
+});
+test("a final version leaves no question open that it needs answered", () => {
+  const { version, feature }: Release = release;
+  for (const { text, before } of feature.questions ?? []) {
+    assert.ok(text.trim());
+    assert.match(before, /^\d+\.\d+\.\d+$/);
+    assert.ok(compareVersions(version, before) < 0, `${version} needs an answer: ${text}`);
+  }
 });
 test("width classes start at the registered breakpoints", () => {
   const sizes = readSizes(baseCss);

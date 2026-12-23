@@ -10,15 +10,17 @@ Planners and designers speak of versions, tasks, saving and the final release. T
 | Move to another task | Save, then open the other branch |
 | Final release | Every task of the version merged into `main`, a tag and a GitHub release |
 | Download | The zip file that GitHub adds to the release |
+| Development version | A release such as `1.0.0-dev.1`, marked as a pre-release, that may leave questions open |
+| Final version | A release such as `1.0.0` that may go to real users |
 | Hand over to the product | Issues in the product's repository that list what changed |
 
 `pnpm tasks` lists the tasks in progress, the open one, what is not saved and the next free code. Run `git fetch --prune --tags` first.
 
 ## Rules
 
-- **Version:** three numbers. Read `1.1` as `1.1.0`. A released version is closed, so ask for the next one.
+- **Version:** the [version rules](../rules/versions.md) decide the number. Read `1.1` as `1.1.0`. A released version is closed, so propose the next one.
 - **Task code:** use the one the user gives. Otherwise take the next free code. Tell them and never change it.
-- **`feature.ts`:** it describes only this task. Lasting rules belong in `_spec.ts`, because the next task replaces this file. List undecided points in `questions`.
+- **`feature.ts`:** it describes only this task. Lasting rules belong in `_spec.ts`, because the next task replaces this file. List undecided points in `questions`, each with the final version that needs the answer in `before`.
 - **Saving:** one request makes one commit, however many files it changed. Write the message as `<code> <what changed>`. A request that only asks something makes none.
 - **When saving online fails:** keep the commit, say that the work is on this computer but not online yet, and say what is needed, such as signing in. Push it together with the next request. When no online storage is connected, say so once.
 - Never force a push, rewrite what is already online or change `main` outside a release. Operations changes are the only exception.

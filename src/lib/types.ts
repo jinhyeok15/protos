@@ -86,9 +86,12 @@ export interface Flow {
   steps: Step[];
 }
 
+type Final = `${number}.${number}.${number}`;
+
 // What the current branch plans. Several features make up one released version.
 export interface Release {
-  version: `${number}.${number}.${number}`;
+  /** A final version, or one in development such as 1.0.0-dev.1. */
+  version: Final | `${Final}-dev.${number}`;
   feature: {
     /** The task code, such as TASK-001. Never changes. */
     code: string;
@@ -98,7 +101,11 @@ export interface Release {
     /** What changes and why. */
     description: string;
     /** What is still undecided. Implementers must not guess these. */
-    questions?: string[];
+    questions?: {
+      text: string;
+      /** The final version that needs the answer. */
+      before: Final;
+    }[];
   };
 }
 

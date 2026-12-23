@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Release } from "../src/lib/types.ts";
-import { git, nextTask, taskBranches } from "./codes.ts";
+import { compareVersions, git, nextTask, taskBranches } from "./codes.ts";
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tasks-"));
 const open = git("branch", "--show-current");
@@ -29,14 +29,14 @@ for (const [index, ref] of taskBranches().entries()) {
   });
 }
 fs.rmSync(folder, { recursive: true });
-tasks.sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
+tasks.sort((a, b) => compareVersions(a.version, b.version));
 for (const task of tasks) {
   console.log(
     `${task.branch === open ? "*" : " "} ${task.version}  ${task.code}  ${task.title}`,
   );
   console.log(`      ${task.branch}, last change: ${task.changed}`);
   for (const question of task.questions ?? [])
-    console.log(`      undecided: ${question}`);
+    console.log(`      undecided, needed before ${question.before}: ${question.text}`);
 }
 if (!tasks.length) console.log("No task in progress.");
 console.log(`\nOpen: ${open || "none"}`);
@@ -45,7 +45,8 @@ if (unsaved) console.log(`Not saved: ${unsaved} files`);
 const ahead = git("rev-list", "--count", "@{upstream}..HEAD");
 if (Number(ahead)) console.log(`Not saved online: ${ahead} changes`);
 if (!git("remote")) console.log("No online storage is connected.");
-console.log(`Released: ${git("tag", "--list", "v*", "--sort=-v:refname").split("\n").join(", ") || "nothing yet"}`);
+const released = git("tag", "--list", "v*").split("\n").sort((a, b) => compareVersions(b, a));
+console.log(`Released: ${released.join(", ") || "nothing yet"}`);
 // Codes stay taken after a release, so look at merged tasks too.
 const used = (git("log", "--all", "--format=%s") + "\n" + git("branch", "-a"))
   .match(/TASK-\d+/g);
