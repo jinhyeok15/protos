@@ -21,7 +21,13 @@ Planners and designers speak of versions, tasks, saving and the final release. T
 - **`feature.ts`:** it describes only this task. Lasting rules belong in `_spec.ts`, because the next task replaces this file. List undecided points in `questions`.
 - **Saving:** one request makes one commit, however many files it changed. Write the message as `<code> <what changed>`. A request that only asks something makes none.
 - **When saving online fails:** keep the commit, say that the work is on this computer but not online yet, and say what is needed, such as signing in. Push it together with the next request. When no online storage is connected, say so once.
-- Never force a push, rewrite what is already online or change `main` outside a release. The address in `product.ts` is the only exception.
+- Never force a push, rewrite what is already online or change `main` outside a release. Operations changes are the only exception.
+
+## Plan or operations?
+
+A version holds only the plan: screens, cases, wording, notes, flows, components, design values, platforms and questions. Everything about how this project works is operations: the rules and skills, the scripts and checks, the viewer, the form of the design file, and how releases and branches are kept.
+
+An operations change needs no task and no version. Save it on `main` as one commit named `Ops: <what changed>`, after `pnpm check`, and push it. When a task is open, save its work first, change operations on `main`, then bring the change into the task branch with a merge. Release notes and release pull requests leave operations out.
 
 Skills do the rest: start opens a task, switch shows and changes the open task, release publishes a version.
 
