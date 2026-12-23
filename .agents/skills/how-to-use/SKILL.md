@@ -22,7 +22,7 @@ The reader has the project open with you and knows nothing about it yet. Give on
 | 2. Task | Say what the task is and why | Even one changed wording is a task. You give it a code, such as TASK-001, unless they have their own. |
 | 3. Changes | Ask for what should change, in their own words | Every request is saved on its own, so put everything that belongs together in one request, with the screen, the situation and the exact wording or look. A picture or a link to a design also works. |
 | 4. Look | Open the screens and check them | The side menu lists the screens and their situations, the right side explains them, and a number shows the part it describes. Give the link. Buttons in the drawings do nothing. |
-| 5. Final release | Ask for the final release of the version | Only then can it be downloaded. The product's project gets a list of what changed, once they say where it is. |
+| 5. Release | Ask for the release of the version | You give them one link to hand to the people who build the product. It says what changed and why. |
 
 At any step they can ask which tasks are in progress, or move to another task and come back later. Mention this only when they ask about it, or when they want to work on something else.
 

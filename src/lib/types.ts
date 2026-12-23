@@ -109,15 +109,6 @@ export interface Release {
   };
 }
 
-// Where the product is built.
-export interface Product {
-  /**
-   * GitHub repositories as owner/name. An empty list hands nothing over.
-   * null means that nobody has been asked yet.
-   */
-  repositories: `${string}/${string}`[] | null;
-}
-
 export interface Device {
   name: string;
   /** In CSS pixels. */
