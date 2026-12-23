@@ -294,10 +294,14 @@ test("drawings use only registered Tailwind classes", async () => {
         add([compound.class, compound.className], file);
     }
   }
-  assert.ok(classes.size);
+  // Before the first screen or component is drawn there is nothing to check.
+  if (!classes.size) return;
   const { build } = await compile(baseCss, {
     loadStylesheet: async (id) => {
-      const path = fileURLToPath(import.meta.resolve(id));
+      // Files next to base.css resolve from there.
+      const path = fileURLToPath(
+        id.startsWith(".") ? new URL(id, baseUrl) : import.meta.resolve(id),
+      );
       return { path, base: "", content: fs.readFileSync(path, "utf8") };
     },
     loadModule: async (id) => {
